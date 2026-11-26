@@ -27,6 +27,7 @@ type PostMessageJSON struct {
 func MessageRoutes(router *gin.RouterGroup, conf *config.Config) {
 	router.GET("/message", config.WithConfig(getMessages, conf))
 	router.POST("/message", config.WithConfig(postMessage, conf))
+	router.POST("/message/{id}/reaction", config.WithConfig(postMessageReaction, conf))
 }
 
 // currentDBUser resolves the authenticated Authentik user to a database user.

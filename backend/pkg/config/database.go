@@ -81,6 +81,7 @@ func migrateDatabase(database *gorm.DB) error {
 		&models.Penalty{},
 		&models.Rating{},
 		&models.Message{},
+		&models.MessageReaction{},
 	)
 	if err != nil {
 		return err
