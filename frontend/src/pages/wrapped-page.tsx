@@ -42,8 +42,9 @@ const WrappedPage = () => {
         null,
         { skip: !isAdmin }
     );
+    // Everyone (admins included) can fetch their own score.
     const { data: ownScore, isLoading: ownScoreLoading } =
-        useGetScoreForUserQuery(null, { skip: isAdmin });
+        useGetScoreForUserQuery(null);
 
     const [slideIndex, setSlideIndex] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -92,14 +93,11 @@ const WrappedPage = () => {
             <PersonalitySlide key="personality" stats={stats} />,
         ];
 
-        if (isAdmin) {
-            base.push(<RaterSlide key="raters" stats={stats} />);
-        }
-
+        base.push(<RaterSlide key="raters" stats={stats} />);
         base.push(<OutroSlide key="outro" stats={stats} />);
 
         return base;
-    }, [stats, isAdmin]);
+    }, [stats]);
 
     const next = useCallback(() => {
         setSlideIndex((index) => (index + 1 >= slides.length ? 0 : index + 1));
@@ -149,7 +147,8 @@ const WrappedPage = () => {
         ratingsLoading ||
         penaltiesLoading ||
         usersLoading ||
-        (isAdmin ? scoresLoading : ownScoreLoading);
+        ownScoreLoading ||
+        (isAdmin ? scoresLoading : false);
 
     if (isLoading || !stats || !currentUser) {
         return (

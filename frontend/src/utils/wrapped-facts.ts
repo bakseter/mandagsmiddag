@@ -46,15 +46,19 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
             text: `${String(pastDinnersCount)} middager har blitt arrangert så langt`,
         },
         {
-            when: myDinnersCount > 0 && pastDinnersCount > 0,
+            when: !isAdmin && myDinnersCount > 0 && pastDinnersCount > 0,
             text: `${name} møtte opp på ${String(myDinnersCount)} av ${String(pastDinnersCount)} middager (${String(pct)}%)`,
         },
         {
-            when: stats.perfectAttendance && pastDinnersCount > 0,
+            when: isAdmin,
+            text: `Totalt ${String(stats.ratingsCount)} ratings og ${String(stats.filmsWatched)} filmer sett av gjengen`,
+        },
+        {
+            when: !isAdmin && stats.perfectAttendance && pastDinnersCount > 0,
             text: '🏆 100% oppmøte — aldri sviktet en middag!',
         },
         {
-            when: stats.longestAttendanceStreak >= 3,
+            when: !isAdmin && stats.longestAttendanceStreak >= 3,
             text: `🔥 ${String(stats.longestAttendanceStreak)} middager på rad — en ekte streak!`,
         },
         {
@@ -78,15 +82,21 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
         },
         {
             when: stats.avgFilmScoreGiven !== null,
-            text: `${name} gir filmer ${String(stats.avgFilmScoreGiven ?? 0)}/10 i snitt`,
+            text: isAdmin
+                ? `Gjengen gir filmer ${String(stats.avgFilmScoreGiven ?? 0)}/10 i snitt`
+                : `${name} gir filmer ${String(stats.avgFilmScoreGiven ?? 0)}/10 i snitt`,
         },
         {
-            when: stats.penaltyTotal > 0,
+            when: !isAdmin && stats.penaltyTotal > 0,
             text: `🎁 ${String(stats.penaltyTotal)} ekstrapoeng totalt`,
         },
         {
-            when: stats.penaltyTotal < 0,
+            when: !isAdmin && stats.penaltyTotal < 0,
             text: `😬 ${String(stats.penaltyTotal)} i trekkpoeng totalt — skjerp deg!`,
+        },
+        {
+            when: isAdmin && stats.penaltyCount > 0,
+            text: `⚖️ ${String(stats.penaltyCount)} bonus/trekk utdelt totalt (${String(stats.penaltyTotal)} poeng i snitt per tildeling)`,
         },
         {
             when: commonHost !== null,

@@ -61,6 +61,7 @@ export interface WrappedStats {
     // Streaks
     longestAttendanceStreak: number;
     perfectAttendance: boolean;
+    groupConsecutiveWeeks: number;
 
     // Rating habits
     avgFilmScoreGiven: number | null;
@@ -186,6 +187,41 @@ const attendanceStreak = (dinners: Dinner[], userId: number): number => {
     return streak;
 };
 
+// Counts how many consecutive weeks have had at least one dinner,
+// Anchored at the most recent week with a dinner. A dinner this week may
+// Not have happened yet (today is Monday), so the anchor is the most
+// Recent week in the set, not necessarily week 0.
+const groupConsecutiveWeeks = (dinners: Dinner[]): number => {
+    const weeks = [
+        ...new Set(
+            dinners
+                .filter((dinner) => isPast(new Date(dinner.date)))
+                .map((dinner) =>
+                    differenceInCalendarWeeks(new Date(), new Date(dinner.date))
+                )
+        ),
+    ].sort((first, second) => first - second);
+
+    if (weeks.length === 0) {
+        return 0;
+    }
+
+    const [anchor] = weeks;
+    let streak = 0;
+    let expected = anchor;
+
+    for (;;) {
+        if (!weeks.includes(expected)) {
+            break;
+        }
+
+        streak += 1;
+        expected += 1;
+    }
+
+    return streak;
+};
+
 const hostCounts = (
     dinners: Dinner[],
     users: User[]
@@ -267,9 +303,14 @@ export const computeWrapped = (input: {
     const myDinners = pastDinners.filter((dinner) =>
         (dinner.participantIds ?? []).includes(currentUser.id)
     );
-    const myHosted = pastDinners.filter(
-        (dinner) => dinner.hostUserId === currentUser.id
-    );
+
+    // Scope: the group view counts everything, the personal view only the
+    // Current user's own activity.
+    const scopeRatings = isAdmin ? ratings : myRatings;
+    const scopeDinners = isAdmin ? pastDinners : myDinners;
+    const scopeHosted = isAdmin
+        ? pastDinners
+        : pastDinners.filter((dinner) => dinner.hostUserId === currentUser.id);
 
     const dinnerStatsList = dinnerStats(pastDinners, ratings, users);
     const films = filmStats(pastDinners, ratings);
@@ -280,14 +321,12 @@ export const computeWrapped = (input: {
         (penalty) => penalty.userId === currentUser.id
     );
 
-    const filmScoresGiven = myRatings.map((rating) => rating.filmScore);
-    const foodScoresGiven = myRatings
+    const filmScoresGiven = scopeRatings.map((rating) => rating.filmScore);
+    const foodScoresGiven = scopeRatings
         .map((rating) => rating.dinnerScore)
         .filter((score): score is number => score !== null);
 
-    const personalities = isAdmin
-        ? raterPersonalities(ratings, users)
-        : { harshest: null, kindest: null };
+    const personalities = raterPersonalities(ratings, users);
 
     const ownRank =
         ownScore && scores.length > 0
@@ -297,9 +336,9 @@ export const computeWrapped = (input: {
     const base: Omit<WrappedStats, 'funFacts'> = {
         isPersonal: !isAdmin,
         userName: currentUser.name,
-        dinnersCount: pastDinners.length,
-        ratingsCount: myRatings.length,
-        filmsWatched: myRatings.length,
+        dinnersCount: scopeDinners.length,
+        ratingsCount: scopeRatings.length,
+        filmsWatched: scopeRatings.length,
         foodsEaten: foodScoresGiven.length,
         totalPoints: ownScore?.totalPoints ?? 0,
         leader: scores.at(0) ?? null,
@@ -309,7 +348,7 @@ export const computeWrapped = (input: {
         worstDinner: minBy(withFilm, (stat) => stat.avgFilm ?? 0),
         bestFilm: maxBy(films, (film) => film.avgScore),
         worstFilm: minBy(films, (film) => film.avgScore),
-        hostedCount: myHosted.length,
+        hostedCount: scopeHosted.length,
         mostCommonHost: hostCounts(pastDinners, users),
         penaltyTotal: myPenalties.reduce(
             (sum, penalty) => sum + penalty.points,
@@ -321,7 +360,10 @@ export const computeWrapped = (input: {
         ),
         longestAttendanceStreak: attendanceStreak(pastDinners, currentUser.id),
         perfectAttendance:
-            pastDinners.length > 0 && myDinners.length === pastDinners.length,
+            !isAdmin &&
+            pastDinners.length > 0 &&
+            myDinners.length === pastDinners.length,
+        groupConsecutiveWeeks: groupConsecutiveWeeks(pastDinners),
         avgFilmScoreGiven: avg(filmScoresGiven),
         avgFoodScoreGiven: avg(foodScoresGiven),
         harshestRater: personalities.harshest,
