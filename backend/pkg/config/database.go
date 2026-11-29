@@ -96,6 +96,7 @@ func insertTestUsers(database *gorm.DB) {
 		{Email: "joe@acme.com", Name: "Average Joe", IsAdmin: false},
 		// Dummy users
 		{Email: "kino@example.com", Name: "Kino", IsAdmin: false},
+		{Email: "julebord@example.com", Name: "Julebord", IsAdmin: false},
 		//
 	}
 

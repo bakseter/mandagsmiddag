@@ -7,6 +7,7 @@ import { type Dinner, useDeleteDinnerMutation } from '@/api/dinner';
 import { useGetRatingsByUserQuery } from '@/api/rating';
 import {
     useGetCurrentUserQuery,
+    useGetUserByIdQuery,
     useGetUsersQuery,
     type User,
 } from '@/api/user';
@@ -20,8 +21,23 @@ interface Props {
 const getNameById = (users: User[], id: number): User | null =>
     users.find((user) => user.id === id) ?? null;
 
+const resolveHostName = (host: User | null, isJulebord: boolean): string => {
+    if (!host) {
+        return 'Ingen arrangør';
+    }
+    if (isJulebord) {
+        return 'Jællobællo🎅🏻🍻🎄🍖';
+    }
+    return host.name;
+};
+
 const DinnerCard = ({ dinner }: Props) => {
-    const { data: users, isLoading } = useGetUsersQuery({ dummy: true });
+    const { data: users, isLoading: usersAreLoading } = useGetUsersQuery({
+        dummy: true,
+    });
+    const { data: host, isLoading: hostIsLoading } = useGetUserByIdQuery(
+        dinner.hostUserId
+    );
     const { data: currentUser, isLoading: currentUserIsLoading } =
         useGetCurrentUserQuery();
     const { data: ratings, isLoading: ratingsAreLoading } =
@@ -37,15 +53,9 @@ const DinnerCard = ({ dinner }: Props) => {
         return dinner.participantIds?.map((id) => getNameById(users, id)) ?? [];
     }, [dinner.participantIds, users]);
 
-    const host: User | null = useMemo(() => {
-        if (!users || !dinner.hostUserId) {
-            return null;
-        }
+    const isJulebord = host?.name === 'Julebord';
 
-        return getNameById(users, dinner.hostUserId);
-    }, [dinner.hostUserId, users]);
-
-    if (isLoading) {
+    if (usersAreLoading || hostIsLoading) {
         return <></>;
     }
 
@@ -90,7 +100,7 @@ const DinnerCard = ({ dinner }: Props) => {
             <div className="mb-4 flex items-start justify-between gap-4">
                 <div className="min-w-0">
                     <h3 className="text-lg font-semibold text-zinc-900">
-                        {host ? host.name : 'Ingen arrangør'}
+                        {resolveHostName(host ?? null, isJulebord)}
                     </h3>
 
                     <span className="mt-1 block text-sm text-zinc-600">

@@ -1,10 +1,46 @@
-import { isPast } from 'date-fns';
+import { getMonth, isPast } from 'date-fns';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 import { useGetDinnersQuery } from '@/api/dinner';
 import { useGetUserByIdQuery } from '@/api/user';
 import DinnerCard from '@/components/dinner-card';
+
+const NextDinnerText = ({
+    hostName,
+    wasJulebordLast,
+    isJulebordNext,
+}: {
+    hostName: string | null;
+    wasJulebordLast: boolean;
+    isJulebordNext: boolean;
+}) => {
+    if (isJulebordNext) {
+        return (
+            <p className="text-lg text-zinc-500">
+                HELSKOTTES!!! DET ER JULEBORD NESTE MANDAG 💯
+            </p>
+        );
+    }
+
+    if (wasJulebordLast && getMonth(new Date()) === 11) {
+        return (
+            <p className="text-lg text-zinc-500">
+                Vi sparker nyåret i gang hos{' '}
+                <span className="font-bold italic">{hostName ?? 'noen'}</span>{' '}
+                💯
+            </p>
+        );
+    }
+
+    return (
+        <p className="text-lg text-zinc-500">
+            Det går ned hos{' '}
+            <span className="font-bold italic">{hostName ?? 'noen'}</span> neste
+            mandag 🔥
+        </p>
+    );
+};
 
 const DinnersPage = () => {
     const { data: dinners = [], isLoading, error } = useGetDinnersQuery();
@@ -27,6 +63,10 @@ const DinnersPage = () => {
     const lastDinner = pastDinners.at(0);
     const nextDinner = upcomingDinners.at(0);
 
+    const { data: lastDinnerHost } = useGetUserByIdQuery(
+        lastDinner?.hostUserId ?? 0,
+        { skip: !lastDinner }
+    );
     const { data: nextDinnerHost } = useGetUserByIdQuery(
         nextDinner?.hostUserId ?? 0,
         { skip: !nextDinner }
@@ -89,13 +129,15 @@ const DinnersPage = () => {
                             <h1 className="pb-1 text-2xl font-semibold tracking-tight text-zinc-900">
                                 Neste middag
                             </h1>
-                            <p className="text-lg text-zinc-500">
-                                Det går ned hos{' '}
-                                <span className="font-bold italic">
-                                    {nextDinnerHost?.name ?? 'noen'}
-                                </span>{' '}
-                                neste mandag 🔥
-                            </p>
+                            <NextDinnerText
+                                hostName={nextDinnerHost?.name ?? null}
+                                wasJulebordLast={
+                                    lastDinnerHost?.name === 'Julebord'
+                                }
+                                isJulebordNext={
+                                    nextDinnerHost?.name === 'Julebord'
+                                }
+                            />
                         </div>
 
                         <DinnerCard dinner={nextDinner} />
