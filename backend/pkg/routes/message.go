@@ -24,6 +24,11 @@ type PostMessageJSON struct {
 	Body string `json:"body"`
 }
 
+type PostMessageReactionJSON struct {
+	MessageID string `json:"messageId"`
+	Reaction  string `json:"reaction"`
+}
+
 func MessageRoutes(router *gin.RouterGroup, conf *config.Config) {
 	router.GET("/message", config.WithConfig(getMessages, conf))
 	router.POST("/message", config.WithConfig(postMessage, conf))
@@ -117,6 +122,48 @@ func postMessage(ctx *gin.Context, conf *config.Config) {
 	message := models.Message{
 		SenderID: user.ID,
 		Body:     postMessage.Body,
+	}
+
+	if err := config.DB(ctx).Create(&message).Error; err != nil {
+		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to create message")
+		ctx.JSON(500, gin.H{"error": "failed to create message"})
+
+		return
+	}
+
+	if err := config.DB(ctx).Preload("Sender").First(&message, message.ID).Error; err != nil {
+		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to reload message sender")
+		ctx.JSON(500, gin.H{"error": "failed to fetch message"})
+
+		return
+	}
+
+	ctx.JSON(http.StatusCreated, toMessageJSON(message))
+}
+
+func postMessageReaction(ctx *gin.Context, conf *config.Config) {
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
+		return
+	}
+
+	var postMessageReaction PostMessageReactionJSON
+	if err := ctx.ShouldBindJSON(&postMessage); err != nil {
+		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to parse message reaction json")
+		ctx.JSON(400, gin.H{"error": err.Error()})
+
+		return
+	}
+
+	if strings.TrimSpace(postMessage.Reaction) == "" {
+		ctx.JSON(400, gin.H{"error": "message reaction is empty"})
+
+		return
+	}
+
+	messageReaction := models.MessageReaction{
+		UserID: user.ID,
+		Reaction:     postMessageReaction.Reaction
 	}
 
 	if err := config.DB(ctx).Create(&message).Error; err != nil {

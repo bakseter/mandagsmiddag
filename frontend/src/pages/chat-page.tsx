@@ -1,10 +1,10 @@
 import { format } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { SendHorizontal } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { useGetMessagesQuery, usePostMessageMutation } from '@/api/message';
+import { useGetMessagesQuery } from '@/api/message';
 import { useGetCurrentUserQuery } from '@/api/user';
+import ChatForm from '@/components/chat-form';
 
 const ChatPage = () => {
     const { data: currentUser } = useGetCurrentUserQuery();
@@ -13,30 +13,14 @@ const ChatPage = () => {
         data: messages = [],
         isLoading,
         error,
-    // eslint-disable-next-line no-undefined
+        // eslint-disable-next-line no-undefined
     } = useGetMessagesQuery(undefined, { pollingInterval: 3000 });
-    const [postMessage, { isLoading: isSending }] = usePostMessageMutation();
 
-    const [draft, setDraft] = useState('');
     const bottomRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages.length]);
-
-    const send = async () => {
-        const body = draft.trim();
-        if (!body) {
-            return;
-        }
-
-        setDraft('');
-        try {
-            await postMessage({ body }).unwrap();
-        } catch {
-            setDraft(body);
-        }
-    };
 
     return (
         <div className="flex h-[calc(100vh-12rem)] flex-col space-y-4">
@@ -110,33 +94,7 @@ const ChatPage = () => {
                 <div ref={bottomRef} />
             </div>
 
-            <form
-                className="flex items-center gap-2"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    send().catch(() => {
-                        // Errors are handled inside send()
-                    });
-                }}
-            >
-                <input
-                    type="text"
-                    value={draft}
-                    onChange={(event) => {
-                        setDraft(event.target.value);
-                    }}
-                    placeholder="Skriv en melding..."
-                    className="flex-1 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-900 shadow-sm outline-none transition focus:border-zinc-400"
-                />
-                <button
-                    type="submit"
-                    disabled={isSending || draft.trim() === ''}
-                    className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
-                >
-                    <SendHorizontal size={16} />
-                    Send
-                </button>
-            </form>
+            <ChatForm />
         </div>
     );
 };
