@@ -132,7 +132,7 @@ const ScorePage = () => {
         data: ownScore,
         isLoading: ownScoreLoading,
         error: ownScoreError,
-    } = useGetScoreForUserQuery(null, { skip: isAdmin });
+    } = useGetScoreForUserQuery(null);
 
     const isLoading = isAdmin ? scoresLoading : ownScoreLoading;
     const error = isAdmin ? scoresError : ownScoreError;

@@ -61,18 +61,23 @@ export const CountSlide = ({ stats }: SlideProps) => (
         <div className="flex flex-wrap items-center justify-center gap-10 md:gap-16">
             <BigNumber
                 value={stats.dinnersCount}
-                label="middager"
+                label="middager arrangert"
                 animationDelay={200}
             />
             <BigNumber
-                value={stats.filmsWatched}
-                label="filmer sett"
+                value={stats.ratingsCount}
+                label="ratings lagt inn"
                 animationDelay={400}
             />
             <BigNumber
-                value={stats.foodsEaten}
-                label="måltider ratet"
+                value={stats.filmsWatched}
+                label="filmpoeng gitt"
                 animationDelay={600}
+            />
+            <BigNumber
+                value={stats.foodsEaten}
+                label="matpoeng gitt"
+                animationDelay={800}
             />
         </div>
         <p
@@ -155,25 +160,53 @@ const streakText = (stats: WrappedStats): string => {
     return 'Hver middag teller — fortsett sånn!';
 };
 
-export const StreakSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-orange-800 via-amber-700 to-yellow-600">
-        <Flame
-            size={56}
-            className="wrapped-pop mx-auto mb-8 fill-amber-300 text-amber-300"
-        />
-        <BigNumber
-            value={stats.longestAttendanceStreak}
-            label="middager på rad"
-            animationDelay={200}
-        />
-        <p
-            className="wrapped-reveal mt-8 text-lg text-white/85"
-            style={{ animationDelay: '600ms' }}
-        >
-            {streakText(stats)}
-        </p>
-    </SlideShell>
-);
+// Admins see the group's longest run of consecutive attended dinners
+// (across any participant); non-admins see their own streak.
+export const StreakSlide = ({ stats }: SlideProps) => {
+    if (stats.isPersonal) {
+        return (
+            <SlideShell gradient="from-orange-800 via-amber-700 to-yellow-600">
+                <Flame
+                    size={56}
+                    className="wrapped-pop mx-auto mb-8 fill-amber-300 text-amber-300"
+                />
+                <BigNumber
+                    value={stats.longestAttendanceStreak}
+                    label="middager på rad"
+                    animationDelay={200}
+                />
+                <p
+                    className="wrapped-reveal mt-8 text-lg text-white/85"
+                    style={{ animationDelay: '600ms' }}
+                >
+                    {streakText(stats)}
+                </p>
+            </SlideShell>
+        );
+    }
+
+    return (
+        <SlideShell gradient="from-orange-800 via-amber-700 to-yellow-600">
+            <Flame
+                size={56}
+                className="wrapped-pop mx-auto mb-8 fill-amber-300 text-amber-300"
+            />
+            <BigNumber
+                value={stats.groupConsecutiveWeeks}
+                label="uker på rad"
+                animationDelay={200}
+            />
+            <p
+                className="wrapped-reveal mt-8 text-lg text-white/85"
+                style={{ animationDelay: '600ms' }}
+            >
+                {stats.groupConsecutiveWeeks > 0
+                    ? 'Mandagsmiddag har gått hver eneste uke så langt 🔥'
+                    : 'Ingen sammenhengende uker enda — kom på neste middag!'}
+            </p>
+        </SlideShell>
+    );
+};
 
 export const PersonalitySlide = ({ stats }: SlideProps) => (
     <SlideShell gradient="from-teal-900 via-emerald-800 to-green-700">
@@ -182,7 +215,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
             className="wrapped-pop mx-auto mb-8 text-emerald-300"
         />
         <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Rating-personlighet
+            {stats.isPersonal ? 'Din rating-personlighet' : 'Gjengens snitt'}
         </p>
         <div className="mt-6 space-y-5">
             {stats.avgFilmScoreGiven !== null && (
@@ -195,7 +228,9 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         <span className="text-2xl text-white/60">/10</span>
                     </div>
                     <div className="mt-1 text-xs uppercase tracking-widest text-white/60">
-                        ditt filmsnitt
+                        {stats.isPersonal
+                            ? 'ditt filmsnitt'
+                            : 'gjengens filmsnitt'}
                     </div>
                 </div>
             )}
@@ -209,7 +244,9 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         <span className="text-2xl text-white/60">/10</span>
                     </div>
                     <div className="mt-1 text-xs uppercase tracking-widest text-white/60">
-                        ditt matsnitt
+                        {stats.isPersonal
+                            ? 'ditt matsnitt'
+                            : 'gjengens matsnitt'}
                     </div>
                 </div>
             )}
@@ -219,7 +256,8 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                     style={{ animationDelay: '650ms' }}
                 >
                     👨‍🍳 {String(stats.hostedCount)}{' '}
-                    {stats.hostedCount === 1 ? 'middag' : 'middager'} som vert
+                    {stats.hostedCount === 1 ? 'middag' : 'middager'}{' '}
+                    {stats.isPersonal ? 'som vert' : 'arrangert totalt'}
                 </p>
             )}
         </div>
