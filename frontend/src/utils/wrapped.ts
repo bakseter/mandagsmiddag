@@ -7,11 +7,11 @@ import type { Score } from '@/api/score';
 import type { User } from '@/api/user';
 import { buildFunFacts } from '@/utils/wrapped-facts';
 
-export interface DinnerStat {
+export interface DishStat {
     dinner: Dinner;
     hostName: string;
-    avgFilm: number | null;
-    avgFood: number | null;
+    dish: string;
+    avgFood: number;
     ratingsCount: number;
 }
 
@@ -40,11 +40,12 @@ export interface WrappedStats {
     ownRank: number | null;
     ownScore: Score | null;
 
-    // Best / worst
-    bestDinner: DinnerStat | null;
-    worstDinner: DinnerStat | null;
-    bestFilm: FilmStat | null;
-    worstFilm: FilmStat | null;
+    // Top / bottom three — dishes ranked by food score only, films by film
+    // Score only (a dinner is never judged by a combined movie+food score).
+    topDishes: DishStat[];
+    bottomDishes: DishStat[];
+    topFilms: FilmStat[];
+    bottomFilms: FilmStat[];
 
     // Spotify-style fun facts
     funFacts: string[];
@@ -77,50 +78,64 @@ const avg = (values: number[]): number | null =>
         ? null
         : round1(values.reduce((sum, value) => sum + value, 0) / values.length);
 
-const maxBy = <T>(items: T[], score: (item: T) => number): T | null => {
-    if (items.length === 0) {
-        return null;
-    }
+const maxBy = <T>(items: T[], score: (item: T) => number): T | null =>
+    items.length === 0
+        ? null
+        : items.reduce((best, item) =>
+              score(item) > score(best) ? item : best
+          );
 
-    return items.reduce((best, item) =>
-        score(item) > score(best) ? item : best
-    );
-};
-
-const minBy = <T>(items: T[], score: (item: T) => number): T | null => {
-    if (items.length === 0) {
-        return null;
-    }
-
-    return items.reduce((worst, item) =>
-        score(item) < score(worst) ? item : worst
-    );
-};
+const minBy = <T>(items: T[], score: (item: T) => number): T | null =>
+    items.length === 0
+        ? null
+        : items.reduce((worst, item) =>
+              score(item) < score(worst) ? item : worst
+          );
 
 const nameOf = (users: User[], id: number): string =>
     users.find((user) => user.id === id)?.name ?? 'Ukjent';
 
-const dinnerStats = (
+// Dishes are ranked by their average food score alone.
+const dishStats = (
     dinners: Dinner[],
     ratings: Rating[],
     users: User[]
-): DinnerStat[] =>
-    dinners.map((dinner) => {
-        const dinnerRatings = ratings.filter(
-            (rating) => rating.dinnerId === dinner.id
-        );
-        const foodScores = dinnerRatings
+): DishStat[] =>
+    dinners.flatMap((dinner) => {
+        const foodScores = ratings
+            .filter((rating) => rating.dinnerId === dinner.id)
             .map((rating) => rating.dinnerScore)
             .filter((score): score is number => score !== null);
 
-        return {
-            dinner,
-            hostName: nameOf(users, dinner.hostUserId),
-            avgFilm: avg(dinnerRatings.map((rating) => rating.filmScore)),
-            avgFood: avg(foodScores),
-            ratingsCount: dinnerRatings.length,
-        };
+        const avgFood = avg(foodScores);
+
+        if (avgFood === null) {
+            return [];
+        }
+
+        return [
+            {
+                dinner,
+                hostName: nameOf(users, dinner.hostUserId),
+                dish: dinner.food ?? 'Ukjent rett',
+                avgFood,
+                ratingsCount: foodScores.length,
+            },
+        ];
     });
+
+const rank = <T>(
+    items: T[],
+    score: (item: T) => number,
+    count: number,
+    descending: boolean
+): T[] => {
+    const direction = descending ? -1 : 1;
+
+    return items
+        .toSorted((first, second) => direction * (score(first) - score(second)))
+        .slice(0, count);
+};
 
 const filmStats = (dinners: Dinner[], ratings: Rating[]): FilmStat[] => {
     const byFilm = new Map<string, { scores: number[]; dinner: Dinner }>();
@@ -312,10 +327,8 @@ export const computeWrapped = (input: {
         ? pastDinners
         : pastDinners.filter((dinner) => dinner.hostUserId === currentUser.id);
 
-    const dinnerStatsList = dinnerStats(pastDinners, ratings, users);
+    const dishes = dishStats(pastDinners, ratings, users);
     const films = filmStats(pastDinners, ratings);
-
-    const withFilm = dinnerStatsList.filter((stat) => stat.avgFilm !== null);
 
     const myPenalties = penalties.filter(
         (penalty) => penalty.userId === currentUser.id
@@ -344,10 +357,10 @@ export const computeWrapped = (input: {
         leader: scores.at(0) ?? null,
         ownRank,
         ownScore,
-        bestDinner: maxBy(withFilm, (stat) => stat.avgFilm ?? 0),
-        worstDinner: minBy(withFilm, (stat) => stat.avgFilm ?? 0),
-        bestFilm: maxBy(films, (film) => film.avgScore),
-        worstFilm: minBy(films, (film) => film.avgScore),
+        topDishes: rank(dishes, (dish) => dish.avgFood, 3, true),
+        bottomDishes: rank(dishes, (dish) => dish.avgFood, 3, false),
+        topFilms: rank(films, (film) => film.avgScore, 3, true),
+        bottomFilms: rank(films, (film) => film.avgScore, 3, false),
         hostedCount: scopeHosted.length,
         mostCommonHost: hostCounts(pastDinners, users),
         penaltyTotal: myPenalties.reduce(
