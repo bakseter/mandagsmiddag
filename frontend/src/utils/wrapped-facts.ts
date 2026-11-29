@@ -8,13 +8,13 @@ interface FactInput {
     pastDinnersCount: number;
 }
 
-const plural = (count: number, singular: string, pluralForm: string): string =>
-    count === 1 ? singular : pluralForm;
-
 interface FactCandidate {
     when: boolean;
     text: string;
 }
+
+const plural = (count: number, singular: string, pluralForm: string): string =>
+    count === 1 ? singular : pluralForm;
 
 const buildCandidates = (input: FactInput): FactCandidate[] => {
     const { stats, isAdmin, userName, myDinnersCount, pastDinnersCount } =
@@ -27,20 +27,21 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
             : 0;
 
     const {
-        bestDinner,
-        bestFilm,
-        worstFilm,
+        topDishes,
+        bottomDishes,
+        topFilms,
+        bottomFilms,
         mostCommonHost: commonHost,
         kindestRater: kindest,
         harshestRater: harshest,
     } = stats;
 
-    const foodText =
-        bestDinner !== null && bestDinner.avgFood !== null
-            ? `, maten fikk ${String(bestDinner.avgFood)}/10`
-            : '';
+    const bestDish = topDishes.at(0) ?? null;
+    const worstDish = bottomDishes.at(0) ?? null;
+    const bestFilm = topFilms.at(0) ?? null;
+    const worstFilm = bottomFilms.at(0) ?? null;
 
-    return [
+    const facts: FactCandidate[] = [
         {
             when: pastDinnersCount > 0,
             text: `${String(pastDinnersCount)} middager har blitt arrangert så langt`,
@@ -70,15 +71,8 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
             text: `🎬 Favorittfilmen ble «${bestFilm?.title ?? ''}» med ${String(bestFilm?.avgScore ?? 0)}/10 i snitt`,
         },
         {
-            when:
-                worstFilm !== null &&
-                bestFilm !== null &&
-                worstFilm !== bestFilm,
-            text: `💀 ${worstFilm?.title ?? ''} skuffet mest — bare ${String(worstFilm?.avgScore ?? 0)}/10`,
-        },
-        {
-            when: bestDinner !== null,
-            text: `🍽️ Beste middag: hos ${bestDinner?.hostName ?? ''} (film ${String(bestDinner?.avgFilm ?? 0)}/10${foodText})`,
+            when: bestDish !== null,
+            text: `🍽️ Beste retten var «${bestDish?.dish ?? ''}» hos ${bestDish?.hostName ?? ''} — ${String(bestDish?.avgFood ?? 0)}/10 på maten`,
         },
         {
             when: stats.avgFilmScoreGiven !== null,
@@ -110,6 +104,31 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
             text: `😇 ${kindest?.name ?? ''} er snillest på film (${String(kindest?.avg ?? 0)}/10), mens ${harshest?.name ?? ''} er tøffest (${String(harshest?.avg ?? 0)}/10)`,
         },
     ];
+
+    // Worst picks only make sense as facts when they differ from the best.
+    if (
+        worstFilm !== null &&
+        bestFilm !== null &&
+        worstFilm.title !== bestFilm.title
+    ) {
+        facts.push({
+            when: true,
+            text: `💀 ${worstFilm.title} skuffet mest — bare ${String(worstFilm.avgScore)}/10`,
+        });
+    }
+
+    if (
+        worstDish !== null &&
+        bestDish !== null &&
+        worstDish.dish !== bestDish.dish
+    ) {
+        facts.push({
+            when: true,
+            text: `🤢 Verste retten var «${worstDish.dish}» hos ${worstDish.hostName} — bare ${String(worstDish.avgFood)}/10`,
+        });
+    }
+
+    return facts;
 };
 
 export const buildFunFacts = (input: FactInput): string[] =>

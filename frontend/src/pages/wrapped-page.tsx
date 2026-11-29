@@ -8,10 +8,10 @@ import { useGetScoreForUserQuery, useGetScoresQuery } from '@/api/score';
 import { useGetCurrentUserQuery, useGetUsersQuery } from '@/api/user';
 import { ProgressDots, SLIDE_MS } from '@/components/wrapped/slide-shell';
 import {
-    BestDinnerSlide,
-    BestFilmSlide,
-    WorstDinnerSlide,
-    WorstFilmSlide,
+    BottomDishesSlide,
+    BottomFilmsSlide,
+    TopDishesSlide,
+    TopFilmsSlide,
 } from '@/components/wrapped/slides-dinner';
 import {
     CountSlide,
@@ -84,10 +84,10 @@ const WrappedPage = () => {
             <IntroSlide key="intro" stats={stats} />,
             <CountSlide key="count" stats={stats} />,
             <PointsSlide key="points" stats={stats} />,
-            <BestDinnerSlide key="best-dinner" stats={stats} />,
-            <WorstDinnerSlide key="worst-dinner" stats={stats} />,
-            <BestFilmSlide key="best-film" stats={stats} />,
-            <WorstFilmSlide key="worst-film" stats={stats} />,
+            <TopDishesSlide key="top-dishes" stats={stats} />,
+            <BottomDishesSlide key="bottom-dishes" stats={stats} />,
+            <TopFilmsSlide key="top-films" stats={stats} />,
+            <BottomFilmsSlide key="bottom-films" stats={stats} />,
             <FunFactsSlide key="facts" stats={stats} />,
             <StreakSlide key="streak" stats={stats} />,
             <PersonalitySlide key="personality" stats={stats} />,
