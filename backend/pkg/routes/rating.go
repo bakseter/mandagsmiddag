@@ -159,6 +159,20 @@ func getAllRatingsForUser(ctx *gin.Context, conf *config.Config) {
 }
 
 func getAllRatings(ctx *gin.Context, conf *config.Config) {
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
+		return
+	}
+
+	if !user.IsAdmin {
+		config.LoggerFrom(ctx, conf.Logger).Error(
+			"cannot get all ratings unless admin",
+		)
+		ctx.JSON(403, gin.H{"error": "cannot get all ratings unless admin"})
+
+		return
+	}
+
 	var ratings []models.Rating
 	if err := config.DB(ctx).
 		Order("created_at DESC").
@@ -192,20 +206,34 @@ func getAllRatings(ctx *gin.Context, conf *config.Config) {
 }
 
 func getRatingWithID(ctx *gin.Context, conf *config.Config) {
-	var rating models.Rating
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
+		return
+	}
 
 	ratingID := ctx.Param("id")
+
+	var rating models.Rating
 	if err := config.DB(ctx).
 		Where("id = ?", ratingID).
 		Order("created_at DESC").
 		First(&rating).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("dinner not found")
-			ctx.JSON(404, gin.H{"error": "dinner not found"})
+			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("rating not found")
+			ctx.JSON(404, gin.H{"error": "rating not found"})
 		} else {
-			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to fetch dinner")
-			ctx.JSON(500, gin.H{"error": "failed to fetch dinner"})
+			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to fetch rating")
+			ctx.JSON(500, gin.H{"error": "failed to fetch rating"})
 		}
+
+		return
+	}
+
+	if user.ID != rating.UserID && !user.IsAdmin {
+		config.LoggerFrom(ctx, conf.Logger).Error(
+			"cannot get ratings that are not yours unless admin",
+		)
+		ctx.JSON(403, gin.H{"error": "cannot get ratings that are not yours unless admin"})
 
 		return
 	}
