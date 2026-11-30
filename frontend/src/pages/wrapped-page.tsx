@@ -8,6 +8,10 @@ import { useGetScoreForUserQuery, useGetScoresQuery } from '@/api/score';
 import { useGetCurrentUserQuery, useGetUsersQuery } from '@/api/user';
 import { ProgressDots, SLIDE_MS } from '@/components/wrapped/slide-shell';
 import {
+    PointsChartSlide,
+    ScoreTrendSlide,
+} from '@/components/wrapped/slides-charts';
+import {
     BottomDishesSlide,
     BottomFilmsSlide,
     TopDishesSlide,
@@ -24,6 +28,10 @@ import {
     StreakSlide,
 } from '@/components/wrapped/slides-misc';
 import { computeWrapped } from '@/utils/wrapped';
+import {
+    computePointsTimeline,
+    computeScoreTrend,
+} from '@/utils/wrapped-charts';
 
 const WrappedPage = () => {
     const { data: currentUser } = useGetCurrentUserQuery();
@@ -76,18 +84,30 @@ const WrappedPage = () => {
     ]);
 
     const slides = useMemo(() => {
-        if (!stats) {
+        if (!stats || !currentUser) {
             return [];
         }
+
+        const pointsSeries = computePointsTimeline({
+            dinners,
+            ratings,
+            penalties,
+            users,
+            isAdmin,
+            currentUserId: currentUser.id,
+        });
+        const scoreTrend = computeScoreTrend({ dinners, ratings });
 
         const base = [
             <IntroSlide key="intro" stats={stats} />,
             <CountSlide key="count" stats={stats} />,
             <PointsSlide key="points" stats={stats} />,
+            <PointsChartSlide key="points-chart" series={pointsSeries} />,
             <TopDishesSlide key="top-dishes" stats={stats} />,
             <BottomDishesSlide key="bottom-dishes" stats={stats} />,
             <TopFilmsSlide key="top-films" stats={stats} />,
             <BottomFilmsSlide key="bottom-films" stats={stats} />,
+            <ScoreTrendSlide key="score-trend" trend={scoreTrend} />,
             <FunFactsSlide key="facts" stats={stats} />,
             <StreakSlide key="streak" stats={stats} />,
             <PersonalitySlide key="personality" stats={stats} />,
@@ -97,7 +117,7 @@ const WrappedPage = () => {
         base.push(<OutroSlide key="outro" stats={stats} />);
 
         return base;
-    }, [stats]);
+    }, [stats, currentUser, dinners, ratings, penalties, users, isAdmin]);
 
     const next = useCallback(() => {
         setSlideIndex((index) => (index + 1 >= slides.length ? 0 : index + 1));
