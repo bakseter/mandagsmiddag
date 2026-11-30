@@ -1,14 +1,12 @@
 package routes
 
 import (
-	"errors"
 	"net/http"
 	"time"
 
 	"github.com/bakseter/mandagsmiddag/pkg/config"
 	"github.com/bakseter/mandagsmiddag/pkg/models"
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 )
 
 type PenaltyJSON struct {
@@ -22,42 +20,17 @@ type PenaltyJSON struct {
 
 func PenaltyRoutes(router *gin.RouterGroup, conf *config.Config) {
 	router.GET("/penalty", config.WithConfig(getAllPenalties, conf))
-	router.GET("/penalty/user/:id", config.WithConfig(getAllPenaltiesForUser, conf))
-	router.GET("/penalty/:id", config.WithConfig(getPenaltyWithID, conf))
 	router.POST("/penalty", config.WithConfig(postPenalty, conf))
 }
 
 func postPenalty(ctx *gin.Context, conf *config.Config) {
-	authentikUser, err := config.GetAuthentikUser(ctx)
-	if err != nil {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not authenticated")
-		ctx.JSON(401, gin.H{"error": err.Error()})
-
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
 		return
 	}
 
-	// Check if user exists in database
-	var user models.User
-	if err := config.DB(ctx).Where("email = ?", authentikUser.Email).First(&user).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			// Create user if not exists
-			user = models.User{Email: authentikUser.Email}
-			if err := config.DB(ctx).Create(&user).Error; err != nil {
-				config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to create user")
-				ctx.JSON(500, gin.H{"error": "failed to create user"})
-
-				return
-			}
-		} else {
-			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to fetch user")
-			ctx.JSON(500, gin.H{"error": "failed to fetch user"})
-
-			return
-		}
-	}
-
 	if !user.IsAdmin {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not admin")
+		config.LoggerFrom(ctx, conf.Logger).Error("only admins can assign score adjustments")
 		ctx.JSON(403, gin.H{"error": "only admins can assign score adjustments"})
 
 		return

@@ -26,20 +26,8 @@ func RatingRoutes(router *gin.RouterGroup, conf *config.Config) {
 }
 
 func putRating(ctx *gin.Context, conf *config.Config) { //nolint:cyclop,funlen
-	authentikUser, err := config.GetAuthentikUser(ctx)
-	if err != nil {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not authenticated")
-		ctx.JSON(401, gin.H{"error": err.Error()})
-
-		return
-	}
-
-	// Check if user exists in database
-	var user models.User
-	if err := config.DB(ctx).Where("email = ?", authentikUser.Email).First(&user).Error; err != nil {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user does not exist")
-		ctx.JSON(401, gin.H{"error": "user does not exist: " + err.Error()})
-
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
 		return
 	}
 
@@ -53,7 +41,7 @@ func putRating(ctx *gin.Context, conf *config.Config) { //nolint:cyclop,funlen
 	}
 
 	if rating.UserID != 0 && rating.UserID != user.ID && !user.IsAdmin {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error(
+		config.LoggerFrom(ctx, conf.Logger).Error(
 			"cannot create or update rating for another user unless admin",
 		)
 		ctx.JSON(403, gin.H{"error": "cannot create or update rating for another user unless admin"})
@@ -91,7 +79,7 @@ func putRating(ctx *gin.Context, conf *config.Config) { //nolint:cyclop,funlen
 	// Upsert by (user_id, dinner_id): update if exists, create if not
 	var existingRating models.Rating
 
-	err = config.DB(ctx).Where(
+	err := config.DB(ctx).Where(
 		"user_id = ? AND dinner_id = ?",
 		dbRating.UserID,
 		dbRating.DinnerID,
@@ -132,27 +120,8 @@ func putRating(ctx *gin.Context, conf *config.Config) { //nolint:cyclop,funlen
 }
 
 func getAllRatingsForUser(ctx *gin.Context, conf *config.Config) {
-	authentikUser, err := config.GetAuthentikUser(ctx)
-	if err != nil {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not authenticated")
-		ctx.JSON(401, gin.H{"error": err.Error()})
-
-		return
-	}
-
-	// Get user from database
-	var user models.User
-	if err := config.DB(ctx).Where("email = ?", authentikUser.Email).First(&user).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not found")
-			ctx.JSON(404, gin.H{"error": "user not found"})
-
-			return
-		}
-
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to fetch user")
-		ctx.JSON(500, gin.H{"error": "failed to fetch user"})
-
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
 		return
 	}
 
