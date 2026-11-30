@@ -28,28 +28,9 @@ func DinnerRoutes(router *gin.RouterGroup, conf *config.Config) {
 	router.DELETE("/dinner/:id", config.WithConfig(deleteDinnerWithID, conf))
 }
 
-func putDinner(ctx *gin.Context, conf *config.Config) { //nolint:gocognit,cyclop,funlen,maintidx
-	authentikUser, err := config.GetAuthentikUser(ctx)
-	if err != nil {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not authenticated")
-		ctx.JSON(401, gin.H{"error": err.Error()})
-
-		return
-	}
-
-	// Check if user exists in database
-	var user models.User
-	if err := config.DB(ctx).Where("email = ?", authentikUser.Email).First(&user).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not found in database")
-			ctx.JSON(401, gin.H{"error": "user not found in database"})
-
-			return
-		}
-
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to fetch user")
-		ctx.JSON(500, gin.H{"error": "failed to fetch user"})
-
+func putDinner(ctx *gin.Context, conf *config.Config) { //nolint:gocognit,cyclop,funlen
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
 		return
 	}
 
