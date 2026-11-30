@@ -13,7 +13,7 @@ const ChatPage = () => {
         data: messages = [],
         isLoading,
         error,
-    // eslint-disable-next-line no-undefined
+        // eslint-disable-next-line no-undefined
     } = useGetMessagesQuery(undefined, { pollingInterval: 3000 });
     const [postMessage, { isLoading: isSending }] = usePostMessageMutation();
 
@@ -39,14 +39,11 @@ const ChatPage = () => {
     };
 
     return (
-        <div className="flex h-[calc(100vh-12rem)] flex-col space-y-4">
+        <div className="flex h-[calc(100vh-10rem)] flex-col space-y-4">
             <div className="px-2">
                 <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
                     Chat
                 </h1>
-                <p className="text-sm text-zinc-500">
-                    Felles chat for alle i Mandagsmiddag
-                </p>
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
