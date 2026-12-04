@@ -29,27 +29,8 @@ func DinnerRoutes(router *gin.RouterGroup, conf *config.Config) {
 }
 
 func putDinner(ctx *gin.Context, conf *config.Config) { //nolint:gocognit,cyclop,funlen
-	authentikUser, err := config.GetAuthentikUser(ctx)
-	if err != nil {
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not authenticated")
-		ctx.JSON(401, gin.H{"error": err.Error()})
-
-		return
-	}
-
-	// Check if user exists in database
-	var user models.User
-	if err := config.DB(ctx).Where("email = ?", authentikUser.Email).First(&user).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("user not found in database")
-			ctx.JSON(401, gin.H{"error": "user not found in database"})
-
-			return
-		}
-
-		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to fetch user")
-		ctx.JSON(500, gin.H{"error": "failed to fetch user"})
-
+	user, ok := currentDBUser(ctx, conf)
+	if !ok {
 		return
 	}
 
@@ -162,10 +143,18 @@ func putDinner(ctx *gin.Context, conf *config.Config) { //nolint:gocognit,cyclop
 		return
 	}
 
+	date, err := setTimeTo1900(parsedDate)
+	if err != nil {
+		config.LoggerFrom(ctx, conf.Logger).WithError(err).Error("failed to set dinner date time to 19:00")
+		ctx.JSON(400, gin.H{"error": "failed to set dinner date time to 19:00"})
+
+		return
+	}
+
 	// Create dinner model
 	dbDinner := models.Dinner{
 		HostUserID:   hostUser.ID,
-		Date:         parsedDate,
+		Date:         date,
 		Food:         dinnerJSON.Food,
 		FilmID:       filmID,
 		Participants: participants,
@@ -381,4 +370,19 @@ func deleteDinnerWithID(ctx *gin.Context, conf *config.Config) {
 	}
 
 	ctx.Status(204)
+}
+
+func setTimeTo1900(date time.Time) (time.Time, error) {
+	location, err := time.LoadLocation("Europe/Oslo")
+	if err != nil {
+		return time.Now(), err
+	}
+
+	return time.Date(
+		date.Year(),
+		date.Month(),
+		date.Day(),
+		19, 0, 0, 0,
+		location,
+	), nil
 }
