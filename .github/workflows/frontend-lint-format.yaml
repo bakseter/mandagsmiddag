@@ -17,7 +17,7 @@ jobs:
         with:
           working-directory: 'frontend'
           version: '12.27.0'
-          runtime: 'node@26.14.0'
+          runtime: 'node@26.15.0'
           cache: 'true'
 
       - name: Run lint
