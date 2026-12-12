@@ -153,12 +153,12 @@ export const BigNumber = ({
         style={{ animationDelay: `${String(animationDelay)}ms` }}
     >
         <div
-            className="text-9xl font-black tracking-tighter md:text-[11rem]"
+            className="text-[10rem] font-black tracking-tighter md:text-[14rem]"
             style={{ color: accent }}
         >
             {String(value)}
         </div>
-        <div className="mt-4 text-sm font-bold uppercase tracking-[0.35em] opacity-60 md:text-base">
+        <div className="mt-4 text-base font-bold uppercase tracking-[0.35em] opacity-60 md:text-lg">
             {label}
         </div>
     </div>
@@ -172,12 +172,13 @@ export const OutlineText = ({
 }: {
     children: ReactNode;
     animationDelay?: number;
-    size?: 'md' | 'lg' | 'xl';
+    size?: 'md' | 'lg' | 'xl' | 'xxl';
 }) => {
     const sizes = {
-        md: 'text-5xl md:text-7xl',
-        lg: 'text-6xl md:text-8xl',
-        xl: 'text-7xl md:text-9xl',
+        md: 'text-6xl md:text-8xl',
+        lg: 'text-7xl md:text-[9rem]',
+        xl: 'text-8xl md:text-[11rem]',
+        xxl: 'text-9xl md:text-[13rem]',
     };
     const sizeClass = sizes[size];
 

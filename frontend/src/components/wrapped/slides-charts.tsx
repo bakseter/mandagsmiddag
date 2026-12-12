@@ -168,15 +168,15 @@ const pickXLabels = (count: number, labels: string[]) => {
 };
 
 const ChartLegend = ({ lines }: { lines: LineSpec[] }) => (
-    <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+    <div className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
         {lines.map((line) => (
             <span
                 key={line.name}
-                className="wrapped-reveal inline-flex items-center gap-2 text-lg text-white/80"
+                className="wrapped-reveal inline-flex items-center gap-2.5 text-2xl text-white/80"
                 style={{ animationDelay: '1800ms' }}
             >
                 <span
-                    className="inline-block h-3.5 w-3.5 rounded-full"
+                    className="inline-block h-4 w-4 rounded-full"
                     style={{ backgroundColor: line.color }}
                 />
                 {line.name}
@@ -199,7 +199,7 @@ const SvgChart = ({ lines, max, xLabels }: ChartProps) => {
         <>
             <svg
                 viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-                className="w-full max-w-4xl"
+                className="w-full max-w-5xl"
                 role="img"
             >
                 <ChartGrid max={max} />
@@ -243,26 +243,26 @@ export const ScoreTrendSlide = ({ trend }: { trend: TrendPoint[] }) => {
             variant={1}
         >
             <TrendingUp
-                size={64}
-                className="wrapped-pop mx-auto mb-10 text-cyan-400"
+                size={80}
+                className="wrapped-pop mx-auto mb-12 text-cyan-400"
             />
-            <OutlineText animationDelay={150} size="xl">
+            <OutlineText animationDelay={150} size="xxl">
                 SMAK OVER TID
             </OutlineText>
             {trend.length > 0 ? (
                 <div
-                    className="wrapped-reveal mt-10 w-full"
+                    className="wrapped-reveal mt-12 w-full"
                     style={{ animationDelay: '250ms' }}
                 >
                     <SvgChart lines={lines} max={max} xLabels={xLabels} />
                 </div>
             ) : (
-                <p className="wrapped-reveal mt-10 text-xl opacity-70">
+                <p className="wrapped-reveal mt-12 text-2xl opacity-70">
                     Ingen ratings enda.
                 </p>
             )}
             <p
-                className="wrapped-reveal mt-8 max-w-3xl text-lg opacity-50"
+                className="wrapped-reveal mt-10 max-w-4xl text-xl opacity-50"
                 style={{ animationDelay: '2200ms' }}
             >
                 Gjennomsnittlig film- og mat-score per middag (0–10) — ble

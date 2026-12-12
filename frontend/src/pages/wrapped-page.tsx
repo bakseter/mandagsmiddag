@@ -161,7 +161,7 @@ const WrappedPage = () => {
     }
 
     return (
-        <div className="relative mx-auto max-w-5xl">
+        <div className="relative mx-auto max-w-6xl">
             {/* Key forces remount so slide animations replay on every change */}
             <div key={slideIndex}>{slides[slideIndex]}</div>
 
@@ -169,9 +169,9 @@ const WrappedPage = () => {
                 <button
                     onClick={prev}
                     aria-label="Forrige slide"
-                    className="inline-flex h-11 w-11 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
+                    className="inline-flex h-14 w-14 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
                 >
-                    <ChevronLeft size={20} />
+                    <ChevronLeft size={26} />
                 </button>
 
                 <ProgressDots total={slides.length} current={slideIndex} />
@@ -179,13 +179,13 @@ const WrappedPage = () => {
                 <button
                     onClick={next}
                     aria-label="Neste slide"
-                    className="inline-flex h-11 w-11 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
+                    className="inline-flex h-14 w-14 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
                 >
-                    <ChevronRight size={20} />
+                    <ChevronRight size={26} />
                 </button>
             </div>
 
-            <p className="mt-3 text-center text-xs text-zinc-400">
+            <p className="mt-4 text-center text-sm text-zinc-400">
                 {isAdmin
                     ? 'Viser hele gjengens wrapped (admin)'
                     : 'Viser din personlige wrapped — totale poeng for alle er admin-only'}
