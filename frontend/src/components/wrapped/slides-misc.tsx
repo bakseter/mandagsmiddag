@@ -32,7 +32,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
         </div>
         <h1
             className="wrapped-reveal font-black tracking-tighter"
-            style={{ fontSize: 'clamp(4rem, 14vmin, 11rem)' }}
+            style={{ fontSize: 'clamp(3rem, 12cqmin, 10rem)' }}
         >
             MANDAGS-
         </h1>
@@ -41,7 +41,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
             style={{
                 animationDelay: '200ms',
                 color: '#fbbf24',
-                fontSize: 'clamp(4rem, 14vmin, 11rem)',
+                fontSize: 'clamp(3rem, 12cqmin, 10rem)',
             }}
         >
             MIDDAG
@@ -139,7 +139,7 @@ export const FactSlide = ({ fact }: { fact: WrappedFact }) => (
             className="wrapped-pop leading-none"
             style={{
                 animationDelay: '100ms',
-                fontSize: 'clamp(6rem, 20vmin, 10rem)',
+                fontSize: 'clamp(4rem, 16cqmin, 9rem)',
             }}
         >
             {fact.emoji}
@@ -183,7 +183,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         className="font-black tracking-tighter"
                         style={{
                             color: '#34d399',
-                            fontSize: 'clamp(5rem, 20vmin, 12rem)',
+                            fontSize: 'clamp(4rem, 16cqmin, 11rem)',
                         }}
                     >
                         {String(stats.avgFilmScoreGiven)}
@@ -205,7 +205,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         className="font-black tracking-tighter"
                         style={{
                             color: '#34d399',
-                            fontSize: 'clamp(5rem, 20vmin, 12rem)',
+                            fontSize: 'clamp(4rem, 16cqmin, 11rem)',
                         }}
                     >
                         {String(stats.avgFoodScoreGiven)}
@@ -234,7 +234,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                     className="wrapped-pop text-center"
                     style={{ animationDelay: '300ms' }}
                 >
-                    <div style={{ fontSize: 'clamp(3rem, 9vmin, 4.5rem)' }}>
+                    <div style={{ fontSize: 'clamp(2.5rem, 8cqmin, 4.5rem)' }}>
                         😇
                     </div>
                     <div className="mt-4 text-3xl font-bold md:text-4xl">
@@ -250,7 +250,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                     className="wrapped-pop text-center"
                     style={{ animationDelay: '550ms' }}
                 >
-                    <div style={{ fontSize: 'clamp(3rem, 9vmin, 4.5rem)' }}>
+                    <div style={{ fontSize: 'clamp(2.5rem, 8cqmin, 4.5rem)' }}>
                         🧐
                     </div>
                     <div className="mt-4 text-3xl font-bold md:text-4xl">
@@ -284,7 +284,7 @@ export const OutroSlide = ({ stats }: SlideProps) => (
             style={{
                 animationDelay: '200ms',
                 color: '#f472b6',
-                fontSize: 'clamp(3.5rem, 13vmin, 10rem)',
+                fontSize: 'clamp(3rem, 11cqmin, 9rem)',
             }}
         >
             TAKK FOR ÅRET!

@@ -125,10 +125,10 @@ export const SlideShell = ({
     variant?: number;
 }) => (
     <div
-        className={`relative flex h-[calc(100dvh-9rem)] w-full flex-col items-center justify-center overflow-hidden p-6 text-center md:p-10 ${
+        className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden p-4 text-center md:p-8 ${
             theme.dark ? 'text-zinc-50' : 'text-zinc-900'
         }`}
-        style={{ backgroundColor: theme.bg }}
+        style={{ backgroundColor: theme.bg, containerType: 'size' }}
     >
         <BackgroundShapes theme={theme} variant={variant} />
         <div className="relative z-10 flex w-full flex-col items-center">
@@ -156,7 +156,7 @@ export const BigNumber = ({
             className="font-black tracking-tighter"
             style={{
                 color: accent,
-                fontSize: 'clamp(5rem, 24vmin, 14rem)',
+                fontSize: 'clamp(4rem, 20cqmin, 13rem)',
             }}
         >
             {String(value)}
@@ -177,12 +177,13 @@ export const OutlineText = ({
     animationDelay?: number;
     size?: 'md' | 'lg' | 'xl' | 'xxl';
 }) => {
-    // Fluid sizes (vmin) so headlines always fit the viewport at 100% zoom.
+    // Fluid sizes in container units (cqmin) — the shell is a size container,
+    // So text scales with the actual slide area and always fits at 100% zoom.
     const sizes = {
-        md: 'clamp(2.5rem, 8vmin, 8rem)',
-        lg: 'clamp(3rem, 10vmin, 9rem)',
-        xl: 'clamp(3.5rem, 12vmin, 11rem)',
-        xxl: 'clamp(4rem, 15vmin, 13rem)',
+        md: 'clamp(2rem, 7cqmin, 6rem)',
+        lg: 'clamp(2.5rem, 9cqmin, 8rem)',
+        xl: 'clamp(3rem, 11cqmin, 10rem)',
+        xxl: 'clamp(3.5rem, 13cqmin, 12rem)',
     };
 
     return (

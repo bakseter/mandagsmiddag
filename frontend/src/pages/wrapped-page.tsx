@@ -148,7 +148,7 @@ const WrappedPage = () => {
 
     if (isLoading || !stats || !currentUser) {
         return (
-            <div className="flex h-[calc(100dvh-9rem)] items-center justify-center bg-stone-950 text-zinc-50">
+            <div className="flex h-[calc(100dvh-8.5rem)] items-center justify-center bg-stone-950 text-zinc-50">
                 <div className="text-center">
                     <Sparkles
                         size={40}
@@ -160,18 +160,22 @@ const WrappedPage = () => {
         );
     }
 
+    // Fixed-height column that exactly fills the viewport below the layout
+    // Header + main padding (4rem + 3rem). The slide canvas fills the rest.
     return (
-        <div className="relative mx-auto max-w-6xl">
+        <div className="relative mx-auto flex h-[calc(100dvh-7rem)] max-w-6xl flex-col">
             {/* Key forces remount so slide animations replay on every change */}
-            <div key={slideIndex}>{slides[slideIndex]}</div>
+            <div key={slideIndex} className="min-h-0 flex-1">
+                {slides[slideIndex]}
+            </div>
 
-            <div className="mt-5 flex items-center justify-between">
+            <div className="mt-3 flex items-center justify-between">
                 <button
                     onClick={prev}
                     aria-label="Forrige slide"
-                    className="inline-flex h-14 w-14 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
+                    className="inline-flex h-10 w-10 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
                 >
-                    <ChevronLeft size={26} />
+                    <ChevronLeft size={22} />
                 </button>
 
                 <ProgressDots total={slides.length} current={slideIndex} />
@@ -179,13 +183,13 @@ const WrappedPage = () => {
                 <button
                     onClick={next}
                     aria-label="Neste slide"
-                    className="inline-flex h-14 w-14 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
+                    className="inline-flex h-10 w-10 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
                 >
-                    <ChevronRight size={26} />
+                    <ChevronRight size={22} />
                 </button>
             </div>
 
-            <p className="mt-4 text-center text-sm text-zinc-400">
+            <p className="mt-2 text-center text-xs text-zinc-400">
                 {isAdmin
                     ? 'Viser hele gjengens wrapped (admin)'
                     : 'Viser din personlige wrapped — totale poeng for alle er admin-only'}
