@@ -142,6 +142,8 @@ const rank = <T>(
         .slice(0, count);
 };
 
+// Films are grouped by title: a rewatch merges all ratings for that title
+// Into one average instead of only counting the last dinner.
 const filmStats = (dinners: Dinner[], ratings: Rating[]): FilmStat[] => {
     const byFilm = new Map<string, { scores: number[]; dinner: Dinner }>();
 
@@ -152,7 +154,13 @@ const filmStats = (dinners: Dinner[], ratings: Rating[]): FilmStat[] => {
                 .map((rating) => rating.filmScore);
 
             if (scores.length > 0) {
-                byFilm.set(dinner.filmTitle, { scores, dinner });
+                const existing = byFilm.get(dinner.filmTitle);
+
+                if (existing) {
+                    existing.scores.push(...scores);
+                } else {
+                    byFilm.set(dinner.filmTitle, { scores, dinner });
+                }
             }
         }
     }
@@ -262,16 +270,22 @@ export const computeWrapped = (input: {
         isPast(new Date(dinner.date))
     );
 
-    const myRatings = ratings.filter(
+    // Only ratings on past dinners count (same rule as the backend score).
+    const pastDinnerIds = new Set(pastDinners.map((dinner) => dinner.id));
+    const pastRatings = ratings.filter((rating) =>
+        pastDinnerIds.has(rating.dinnerId)
+    );
+
+    const myRatings = pastRatings.filter(
         (rating) => rating.userId === currentUser.id
     );
 
     // Scope: the group view counts all ratings, the personal view only the
     // Current user's own. "Dinners held" is a group-level fact in both.
-    const scopeRatings = isAdmin ? ratings : myRatings;
+    const scopeRatings = isAdmin ? pastRatings : myRatings;
 
-    const dishes = dishStats(pastDinners, ratings, users);
-    const films = filmStats(pastDinners, ratings);
+    const dishes = dishStats(pastDinners, pastRatings, users);
+    const films = filmStats(pastDinners, pastRatings);
 
     const myPenalties = penalties.filter(
         (penalty) => penalty.userId === currentUser.id
@@ -282,14 +296,14 @@ export const computeWrapped = (input: {
         .map((rating) => rating.dinnerScore)
         .filter((score): score is number => score !== null);
 
-    const personalities = raterPersonalities(ratings, users);
+    const personalities = raterPersonalities(pastRatings, users);
 
     const ownRank =
         ownScore && scores.length > 0
             ? scores.findIndex((score) => score.userId === ownScore.userId) + 1
             : null;
 
-    const allRaters = receivedRaterStats(pastDinners, ratings, users);
+    const allRaters = receivedRaterStats(pastDinners, pastRatings, users);
     const combinedRaters = isAdmin
         ? allRaters
         : allRaters.filter((rater) => rater.userId === currentUser.id);
@@ -330,7 +344,7 @@ export const computeWrapped = (input: {
             userName: currentUser.name,
             currentUserId: currentUser.id,
             dinners,
-            ratings,
+            ratings: pastRatings,
             penalties,
             users,
         }),
