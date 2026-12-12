@@ -54,8 +54,8 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
         {
             when: bestRater !== null,
             text: isAdmin
-                ? `🌟 ${bestRater?.name ?? ''} gir høyest kombinert snitt (${String(bestRater?.avgCombined ?? 0)}/10)`
-                : `🌟 Ditt kombinerte snitt er ${String(bestRater?.avgCombined ?? 0)}/10`,
+                ? `🌟 ${bestRater?.name ?? ''} fikk best kombinerte snitt på middagene sine (${String(bestRater?.avgCombined ?? 0)}/10)`
+                : `🌟 Middager du var vert for fikk ${String(bestRater?.avgCombined ?? 0)}/10 i kombinert snitt`,
         },
         {
             when: stats.avgFilmScoreGiven !== null,
