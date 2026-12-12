@@ -64,6 +64,7 @@ func addRoutes(
 		routes.MessageRoutes(api, conf)
 		routes.RatingRoutes(api, conf)
 		routes.PenaltyRoutes(api, conf)
+		routes.ScoreRoutes(api, conf)
 		routes.UserRoutes(api, conf)
 		routes.TmdbRoutes(api, conf)
 	}

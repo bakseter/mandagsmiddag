@@ -1,1 +1,112 @@
 @import 'tailwindcss';
+
+/* ---- Wrapped animations ---- */
+
+@keyframes wrapped-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes wrapped-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes wrapped-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes wrapped-confetti-fall {
+    0% {
+        opacity: 1;
+        transform: translateY(-10%) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(110vh) rotate(720deg);
+    }
+}
+
+.wrapped-reveal {
+    opacity: 0;
+    animation: wrapped-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wrapped-pop {
+    opacity: 0;
+    animation: wrapped-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.wrapped-shimmer {
+    background: linear-gradient(
+        110deg,
+        #7c3aed 20%,
+        #ec4899 40%,
+        #f59e0b 60%,
+        #7c3aed 80%
+    );
+    background-size: 200% 100%;
+    animation: wrapped-shimmer 3s linear infinite;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.wrapped-confetti-piece {
+    position: absolute;
+    top: 0;
+    animation: wrapped-confetti-fall linear forwards;
+}
+
+/* ---- Wrapped charts ---- */
+
+@keyframes wrapped-draw-line {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.wrapped-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: wrapped-draw-line 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes wrapped-dot-pop {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.wrapped-dot {
+    opacity: 0;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: wrapped-dot-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}

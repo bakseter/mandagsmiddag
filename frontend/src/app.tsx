@@ -12,6 +12,8 @@ import EditDinnerPage from '@/pages/edit-dinner-page';
 import EditRatingPage from '@/pages/edit-rating-page';
 import NewDinnerPage from '@/pages/new-dinner-page';
 import NewPenaltyPage from '@/pages/new-penalty-page';
+import ScorePage from '@/pages/score-page';
+import WrappedPage from '@/pages/wrapped-page';
 
 const App = () => {
     const { data: currentUser } = useGetCurrentUserQuery();
@@ -24,6 +26,10 @@ const App = () => {
                         <Route path="/" element={<DinnersPage />} />
 
                         <Route path="/chat" element={<ChatPage />} />
+
+                        <Route path="/poeng" element={<ScorePage />} />
+
+                        <Route path="/wrapped" element={<WrappedPage />} />
 
                         <Route
                             path="/middag/:dinnerId/rediger"
