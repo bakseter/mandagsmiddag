@@ -64,20 +64,22 @@ const RankRow = ({
         }}
     >
         <span
-            className="w-16 shrink-0 text-5xl font-black"
+            className="w-14 shrink-0 text-4xl font-black"
             style={{ color: accent }}
         >
             {rank}
         </span>
         <div className="min-w-0 flex-1">
-            <div className="truncate text-3xl font-bold md:text-4xl">
+            <div className="truncate text-2xl font-bold md:text-3xl">
                 {name}
                 {isSelf && ' (deg)'}
             </div>
-            <div className="mt-1 text-lg opacity-60 md:text-xl">{subtitle}</div>
+            <div className="mt-1 text-base opacity-60 md:text-lg">
+                {subtitle}
+            </div>
         </div>
         <div
-            className="shrink-0 text-5xl font-black md:text-6xl"
+            className="shrink-0 text-4xl font-black md:text-5xl"
             style={{ color: accent }}
         >
             {value}
@@ -96,13 +98,13 @@ export const CombinedRatersSlide = ({ stats }: SlideProps) => {
             variant={3}
         >
             <Star
-                size={80}
-                className="wrapped-pop mx-auto mb-12 fill-amber-400 text-amber-400"
+                size={64}
+                className="wrapped-pop mx-auto mb-8 fill-amber-400 text-amber-400"
             />
             <OutlineText animationDelay={150} size="xxl">
                 {stats.isPersonal ? 'DITT SNITT SOM VERT' : 'TOP 5 SOM VERT'}
             </OutlineText>
-            <ul className="mt-12 w-full max-w-4xl space-y-4 text-left">
+            <ul className="mt-8 w-full max-w-3xl space-y-3 text-left">
                 {shown.map((rater, index) => (
                     <RankRow
                         key={rater.name}
@@ -126,13 +128,13 @@ export const CombinedRatersSlide = ({ stats }: SlideProps) => {
                     />
                 ))}
                 {shown.length === 0 && (
-                    <li className="wrapped-reveal text-2xl opacity-70">
+                    <li className="wrapped-reveal text-xl opacity-70">
                         Ingen ratings enda.
                     </li>
                 )}
             </ul>
             <p
-                className="wrapped-reveal mt-10 max-w-4xl text-xl opacity-50"
+                className="wrapped-reveal mt-6 max-w-4xl text-lg opacity-50"
                 style={{ animationDelay: '1300ms' }}
             >
                 Sortert på kombinert snitt av mottatte ratings — parentesen
@@ -153,13 +155,13 @@ export const SlowestRatersSlide = ({ stats }: SlideProps) => {
             variant={2}
         >
             <Snail
-                size={80}
-                className="wrapped-pop mx-auto mb-12 text-rose-600"
+                size={64}
+                className="wrapped-pop mx-auto mb-8 text-rose-600"
             />
             <OutlineText animationDelay={150} size="xxl">
                 {stats.isPersonal ? 'DIN RATING-HASTIGHET' : 'TREIGESTE RATERE'}
             </OutlineText>
-            <ul className="mt-12 w-full max-w-4xl space-y-4 text-left">
+            <ul className="mt-8 w-full max-w-3xl space-y-3 text-left">
                 {shown.map((rater: SlowRaterStat, index: number) => (
                     <RankRow
                         key={rater.userId}
@@ -193,13 +195,13 @@ export const SlowestRatersSlide = ({ stats }: SlideProps) => {
                     />
                 ))}
                 {shown.length === 0 && (
-                    <li className="wrapped-reveal text-2xl opacity-70">
+                    <li className="wrapped-reveal text-xl opacity-70">
                         Ingen har ratet noen middag ennå.
                     </li>
                 )}
             </ul>
             <p
-                className="wrapped-reveal mt-10 max-w-4xl text-xl opacity-50"
+                className="wrapped-reveal mt-6 max-w-4xl text-lg opacity-50"
                 style={{ animationDelay: '1300ms' }}
             >
                 {anyTimed

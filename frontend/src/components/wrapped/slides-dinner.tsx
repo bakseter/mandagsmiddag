@@ -43,19 +43,21 @@ const Row = ({
         }}
     >
         <span
-            className="w-16 shrink-0 text-5xl font-black"
+            className="w-14 shrink-0 text-4xl font-black"
             style={{ color: accent }}
         >
             {label}
         </span>
         <div className="min-w-0 flex-1">
-            <div className="truncate text-3xl font-bold md:text-4xl">
+            <div className="truncate text-2xl font-bold md:text-3xl">
                 {title}
             </div>
-            <div className="mt-1 text-lg opacity-60 md:text-xl">{subtitle}</div>
+            <div className="mt-1 text-base opacity-60 md:text-lg">
+                {subtitle}
+            </div>
         </div>
         <div
-            className="flex shrink-0 items-center gap-2 text-5xl font-black md:text-6xl"
+            className="flex shrink-0 items-center gap-2 text-4xl font-black md:text-5xl"
             style={{ color: accent }}
         >
             <Star size={30} className="fill-current" />
@@ -127,15 +129,15 @@ const ListSlide = ({
     footer: string;
 }) => (
     <SlideShell theme={theme} variant={variant}>
-        <div className="wrapped-pop mx-auto mb-12" style={{ color: accent }}>
+        <div className="wrapped-pop mx-auto mb-8" style={{ color: accent }}>
             {icon}
         </div>
         <OutlineText animationDelay={150} size="xxl">
             {heading}
         </OutlineText>
-        <ul className="mt-12 w-full max-w-4xl space-y-4">{children}</ul>
+        <ul className="mt-8 w-full max-w-3xl space-y-3">{children}</ul>
         <p
-            className="wrapped-reveal mt-10 text-xl opacity-50"
+            className="wrapped-reveal mt-8 text-lg opacity-50"
             style={{ animationDelay: '1100ms' }}
         >
             {footer}
@@ -147,7 +149,7 @@ export const TopDishesSlide = ({ stats }: SlideProps) => (
     <ListSlide
         theme={{ bg: '#ecfdf5', accent: '#059669', dark: false }}
         variant={0}
-        icon={<Trophy size={80} />}
+        icon={<Trophy size={64} />}
         heading="ÅRETS BESTE RETTER"
         accent="#059669"
         footer="Kun mat-score teller her — film teller ikke med"
@@ -162,7 +164,7 @@ export const TopDishesSlide = ({ stats }: SlideProps) => (
             />
         ))}
         {stats.topDishes.length === 0 && (
-            <li className="wrapped-reveal text-2xl opacity-70">
+            <li className="wrapped-reveal text-xl opacity-70">
                 Ingen retter ratet enda.
             </li>
         )}
@@ -173,7 +175,7 @@ export const BottomDishesSlide = ({ stats }: SlideProps) => (
     <ListSlide
         theme={{ bg: '#18181b', accent: '#fb7185', dark: true }}
         variant={1}
-        icon={<Skull size={80} />}
+        icon={<Skull size={64} />}
         heading="ÅRETS VERSTE RETTER"
         accent="#fb7185"
         footer="Alle fortjener en ny sjanse neste gang 💪"
@@ -188,7 +190,7 @@ export const BottomDishesSlide = ({ stats }: SlideProps) => (
             />
         ))}
         {stats.bottomDishes.length === 0 && (
-            <li className="wrapped-reveal text-2xl opacity-70">
+            <li className="wrapped-reveal text-xl opacity-70">
                 Ingen retter ratet enda.
             </li>
         )}
@@ -199,7 +201,7 @@ export const TopFilmsSlide = ({ stats }: SlideProps) => (
     <ListSlide
         theme={{ bg: '#fdf2f8', accent: '#db2777', dark: false }}
         variant={2}
-        icon={<Film size={80} />}
+        icon={<Film size={64} />}
         heading="ÅRETS BESTE FILMER"
         accent="#db2777"
         footer="Kun film-score teller her — mat teller ikke med"
@@ -214,7 +216,7 @@ export const TopFilmsSlide = ({ stats }: SlideProps) => (
             />
         ))}
         {stats.topFilms.length === 0 && (
-            <li className="wrapped-reveal text-2xl opacity-70">
+            <li className="wrapped-reveal text-xl opacity-70">
                 Ingen filmer ratet enda.
             </li>
         )}
@@ -225,7 +227,7 @@ export const BottomFilmsSlide = ({ stats }: SlideProps) => (
     <ListSlide
         theme={{ bg: '#0f172a', accent: '#fb923c', dark: true }}
         variant={3}
-        icon={<Skull size={80} />}
+        icon={<Skull size={64} />}
         heading="STØRSTE SKUFFELSER"
         accent="#fb923c"
         footer="Vi så dem likevel — det er derfor vi er her 🎬"
@@ -240,7 +242,7 @@ export const BottomFilmsSlide = ({ stats }: SlideProps) => (
             />
         ))}
         {stats.bottomFilms.length === 0 && (
-            <li className="wrapped-reveal text-2xl opacity-70">
+            <li className="wrapped-reveal text-xl opacity-70">
                 Ingen filmer ratet enda.
             </li>
         )}

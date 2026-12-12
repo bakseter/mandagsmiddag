@@ -125,7 +125,7 @@ export const SlideShell = ({
     variant?: number;
 }) => (
     <div
-        className={`relative flex min-h-[80vh] w-full flex-col items-center justify-center overflow-hidden p-10 text-center md:min-h-[85vh] md:p-16 ${
+        className={`relative flex h-[calc(100dvh-9rem)] w-full flex-col items-center justify-center overflow-hidden p-6 text-center md:p-10 ${
             theme.dark ? 'text-zinc-50' : 'text-zinc-900'
         }`}
         style={{ backgroundColor: theme.bg }}
@@ -153,8 +153,11 @@ export const BigNumber = ({
         style={{ animationDelay: `${String(animationDelay)}ms` }}
     >
         <div
-            className="text-[10rem] font-black tracking-tighter md:text-[14rem]"
-            style={{ color: accent }}
+            className="font-black tracking-tighter"
+            style={{
+                color: accent,
+                fontSize: 'clamp(5rem, 24vmin, 14rem)',
+            }}
         >
             {String(value)}
         </div>
@@ -174,18 +177,19 @@ export const OutlineText = ({
     animationDelay?: number;
     size?: 'md' | 'lg' | 'xl' | 'xxl';
 }) => {
+    // Fluid sizes (vmin) so headlines always fit the viewport at 100% zoom.
     const sizes = {
-        md: 'text-6xl md:text-8xl',
-        lg: 'text-7xl md:text-[9rem]',
-        xl: 'text-8xl md:text-[11rem]',
-        xxl: 'text-9xl md:text-[13rem]',
+        md: 'clamp(2.5rem, 8vmin, 8rem)',
+        lg: 'clamp(3rem, 10vmin, 9rem)',
+        xl: 'clamp(3.5rem, 12vmin, 11rem)',
+        xxl: 'clamp(4rem, 15vmin, 13rem)',
     };
-    const sizeClass = sizes[size];
 
     return (
         <span
-            className={`wrapped-reveal inline-block font-black uppercase tracking-tighter ${sizeClass}`}
+            className="wrapped-reveal inline-block font-black uppercase tracking-tighter"
             style={{
+                fontSize: sizes[size],
                 animationDelay: `${String(animationDelay)}ms`,
                 WebkitTextStroke: '2.5px currentColor',
                 color: 'transparent',

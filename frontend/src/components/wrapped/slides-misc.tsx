@@ -28,14 +28,21 @@ const light = (bg: string, accent: string): SlideTheme => ({
 export const IntroSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#0c0a09', '#fbbf24')} variant={0}>
         <div className="wrapped-pop">
-            <PartyPopper size={96} className="mx-auto mb-12 text-amber-400" />
+            <PartyPopper size={72} className="mx-auto mb-8 text-amber-400" />
         </div>
-        <h1 className="wrapped-reveal text-8xl font-black tracking-tighter md:text-[11rem]">
+        <h1
+            className="wrapped-reveal font-black tracking-tighter"
+            style={{ fontSize: 'clamp(4rem, 14vmin, 11rem)' }}
+        >
             MANDAGS-
         </h1>
         <h2
-            className="wrapped-reveal mt-2 text-8xl font-black tracking-tighter md:text-[11rem]"
-            style={{ animationDelay: '200ms', color: '#fbbf24' }}
+            className="wrapped-reveal mt-2 font-black tracking-tighter"
+            style={{
+                animationDelay: '200ms',
+                color: '#fbbf24',
+                fontSize: 'clamp(4rem, 14vmin, 11rem)',
+            }}
         >
             MIDDAG
         </h2>
@@ -43,7 +50,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
             WRAPPED
         </OutlineText>
         <p
-            className="wrapped-reveal mt-12 max-w-3xl text-3xl opacity-70 md:text-4xl"
+            className="wrapped-reveal mt-10 max-w-3xl text-2xl opacity-70 md:text-3xl"
             style={{ animationDelay: '600ms' }}
         >
             {stats.isPersonal
@@ -51,7 +58,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
                 : 'Hele gjengens år med mandagsmiddag 🎬🍽️'}
         </p>
         <p
-            className="wrapped-reveal mt-14 text-base uppercase tracking-[0.3em] opacity-40"
+            className="wrapped-reveal mt-8 text-sm uppercase tracking-[0.3em] opacity-40"
             style={{ animationDelay: '900ms' }}
         >
             Klikk eller bruk piltastene for å bla
@@ -61,14 +68,11 @@ export const IntroSlide = ({ stats }: SlideProps) => (
 
 export const CountSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={light('#fafaf9', '#0ea5e9')} variant={1}>
-        <Sparkles
-            size={80}
-            className="wrapped-pop mx-auto mb-14 text-sky-500"
-        />
+        <Sparkles size={64} className="wrapped-pop mx-auto mb-8 text-sky-500" />
         <OutlineText animationDelay={150} size="xxl">
             SÅ MYE
         </OutlineText>
-        <div className="mt-16 flex flex-wrap items-center justify-center gap-20 md:gap-44">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-14 md:gap-28">
             <BigNumber
                 value={stats.dinnersCount}
                 label="middager holdt"
@@ -83,7 +87,7 @@ export const CountSlide = ({ stats }: SlideProps) => (
             />
         </div>
         <p
-            className="wrapped-reveal mt-20 text-3xl opacity-60"
+            className="wrapped-reveal mt-20 text-2xl opacity-60"
             style={{ animationDelay: '900ms' }}
         >
             {stats.isPersonal
@@ -95,10 +99,7 @@ export const CountSlide = ({ stats }: SlideProps) => (
 
 export const PointsSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#1c1917', '#fb923c')} variant={2}>
-        <Crown
-            size={80}
-            className="wrapped-pop mx-auto mb-14 text-orange-400"
-        />
+        <Crown size={64} className="wrapped-pop mx-auto mb-8 text-orange-400" />
         <OutlineText animationDelay={150} size="xxl">
             DINE POENG
         </OutlineText>
@@ -112,7 +113,7 @@ export const PointsSlide = ({ stats }: SlideProps) => (
         </div>
         {stats.ownRank && stats.leader && !stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-14 max-w-3xl text-3xl opacity-80 md:text-4xl"
+                className="wrapped-reveal mt-14 max-w-3xl text-2xl opacity-80"
                 style={{ animationDelay: '700ms' }}
             >
                 {stats.ownRank === 1
@@ -135,8 +136,11 @@ export const PointsSlide = ({ stats }: SlideProps) => (
 export const FactSlide = ({ fact }: { fact: WrappedFact }) => (
     <SlideShell theme={light('#fefce8', '#ca8a04')} variant={3}>
         <div
-            className="wrapped-pop text-[10rem] leading-none"
-            style={{ animationDelay: '100ms' }}
+            className="wrapped-pop leading-none"
+            style={{
+                animationDelay: '100ms',
+                fontSize: 'clamp(6rem, 20vmin, 10rem)',
+            }}
         >
             {fact.emoji}
         </div>
@@ -146,13 +150,13 @@ export const FactSlide = ({ fact }: { fact: WrappedFact }) => (
             </OutlineText>
         </div>
         <p
-            className="wrapped-reveal mt-12 max-w-4xl text-3xl leading-relaxed opacity-80 md:text-4xl"
+            className="wrapped-reveal mt-10 max-w-4xl text-2xl leading-relaxed opacity-80 md:text-3xl"
             style={{ animationDelay: '550ms' }}
         >
             {fact.detail}
         </p>
         <p
-            className="wrapped-reveal mt-16 text-base uppercase tracking-[0.3em] opacity-40"
+            className="wrapped-reveal mt-8 text-sm uppercase tracking-[0.3em] opacity-40"
             style={{ animationDelay: '850ms' }}
         >
             Fun fact
@@ -163,21 +167,24 @@ export const FactSlide = ({ fact }: { fact: WrappedFact }) => (
 export const PersonalitySlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#042f2e', '#34d399')} variant={0}>
         <Award
-            size={80}
-            className="wrapped-pop mx-auto mb-14 text-emerald-400"
+            size={64}
+            className="wrapped-pop mx-auto mb-8 text-emerald-400"
         />
         <OutlineText animationDelay={150} size="xl">
             {stats.isPersonal ? 'DIN PERSONLIGHET' : 'GJENGENS SNITT'}
         </OutlineText>
-        <div className="mt-16 flex items-center justify-center gap-24 md:gap-44">
+        <div className="mt-10 flex items-center justify-center gap-16 md:gap-28">
             {stats.avgFilmScoreGiven !== null && (
                 <div
                     className="wrapped-pop text-center"
                     style={{ animationDelay: '300ms' }}
                 >
                     <div
-                        className="text-[9rem] font-black tracking-tighter md:text-[12rem]"
-                        style={{ color: '#34d399' }}
+                        className="font-black tracking-tighter"
+                        style={{
+                            color: '#34d399',
+                            fontSize: 'clamp(5rem, 20vmin, 12rem)',
+                        }}
                     >
                         {String(stats.avgFilmScoreGiven)}
                         <span className="text-5xl opacity-50">/10</span>
@@ -195,8 +202,11 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                     style={{ animationDelay: '500ms' }}
                 >
                     <div
-                        className="text-[9rem] font-black tracking-tighter md:text-[12rem]"
-                        style={{ color: '#34d399' }}
+                        className="font-black tracking-tighter"
+                        style={{
+                            color: '#34d399',
+                            fontSize: 'clamp(5rem, 20vmin, 12rem)',
+                        }}
                     >
                         {String(stats.avgFoodScoreGiven)}
                         <span className="text-5xl opacity-50">/10</span>
@@ -214,24 +224,23 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
 
 export const RaterSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#172554', '#818cf8')} variant={1}>
-        <Medal
-            size={80}
-            className="wrapped-pop mx-auto mb-14 text-indigo-400"
-        />
+        <Medal size={64} className="wrapped-pop mx-auto mb-8 text-indigo-400" />
         <OutlineText animationDelay={150} size="xl">
             GJENGENS RATERE
         </OutlineText>
-        <div className="mt-16 flex items-center justify-center gap-32 md:gap-56">
+        <div className="mt-10 flex items-center justify-center gap-20 md:gap-36">
             {stats.kindestRater && (
                 <div
                     className="wrapped-pop text-center"
                     style={{ animationDelay: '300ms' }}
                 >
-                    <div className="text-7xl">😇</div>
-                    <div className="mt-4 text-4xl font-bold md:text-5xl">
+                    <div style={{ fontSize: 'clamp(3rem, 9vmin, 4.5rem)' }}>
+                        😇
+                    </div>
+                    <div className="mt-4 text-3xl font-bold md:text-4xl">
                         {stats.kindestRater.name}
                     </div>
-                    <div className="mt-2 text-2xl text-emerald-400 md:text-3xl">
+                    <div className="mt-2 text-xl text-emerald-400 md:text-2xl">
                         snillest — {String(stats.kindestRater.avg)}/10
                     </div>
                 </div>
@@ -241,11 +250,13 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                     className="wrapped-pop text-center"
                     style={{ animationDelay: '550ms' }}
                 >
-                    <div className="text-7xl">🧐</div>
-                    <div className="mt-4 text-4xl font-bold md:text-5xl">
+                    <div style={{ fontSize: 'clamp(3rem, 9vmin, 4.5rem)' }}>
+                        🧐
+                    </div>
+                    <div className="mt-4 text-3xl font-bold md:text-4xl">
                         {stats.harshestRater.name}
                     </div>
-                    <div className="mt-2 text-2xl text-rose-400 md:text-3xl">
+                    <div className="mt-2 text-xl text-rose-400 md:text-2xl">
                         tøffest — {String(stats.harshestRater.avg)}/10
                     </div>
                 </div>
@@ -253,7 +264,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
         </div>
         {(!stats.kindestRater || !stats.harshestRater) && (
             <p
-                className="wrapped-reveal mt-12 text-2xl opacity-70"
+                className="wrapped-reveal mt-8 text-xl opacity-70"
                 style={{ animationDelay: '700ms' }}
             >
                 Flere ratings trengs for å kåre snilleste og tøffeste rater.
@@ -266,17 +277,21 @@ export const OutroSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#500724', '#f472b6')} variant={2}>
         <Confetti />
         <div className="wrapped-pop">
-            <PartyPopper size={96} className="mx-auto mb-12 text-pink-400" />
+            <PartyPopper size={72} className="mx-auto mb-8 text-pink-400" />
         </div>
         <h2
-            className="wrapped-reveal text-8xl font-black tracking-tighter md:text-[10rem]"
-            style={{ animationDelay: '200ms', color: '#f472b6' }}
+            className="wrapped-reveal font-black tracking-tighter"
+            style={{
+                animationDelay: '200ms',
+                color: '#f472b6',
+                fontSize: 'clamp(3.5rem, 13vmin, 10rem)',
+            }}
         >
             TAKK FOR ÅRET!
         </h2>
         {stats.leader && !stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-12 text-3xl opacity-85 md:text-4xl"
+                className="wrapped-reveal mt-10 text-2xl opacity-85 md:text-3xl"
                 style={{ animationDelay: '550ms' }}
             >
                 👑 {stats.leader.name} tar hjem seieren med{' '}
@@ -285,14 +300,14 @@ export const OutroSlide = ({ stats }: SlideProps) => (
         )}
         {stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-12 text-3xl opacity-85 md:text-4xl"
+                className="wrapped-reveal mt-10 text-2xl opacity-85 md:text-3xl"
                 style={{ animationDelay: '550ms' }}
             >
                 Du samlet {String(stats.totalPoints)} poeng i år 🎉
             </p>
         )}
         <p
-            className="wrapped-reveal mt-16 text-base uppercase tracking-[0.35em] opacity-40"
+            className="wrapped-reveal mt-8 text-sm uppercase tracking-[0.35em] opacity-40"
             style={{ animationDelay: '850ms' }}
         >
             Vi sees neste mandag 🍽️🎬
