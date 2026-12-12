@@ -1,116 +1,51 @@
+import type { Dinner } from '@/api/dinner';
+import type { Penalty } from '@/api/penalty';
+import type { Rating } from '@/api/rating';
+import type { User } from '@/api/user';
 import type { WrappedStats } from '@/utils/wrapped';
+import { buildInsights } from '@/utils/wrapped-insights';
 
 interface FactInput {
     stats: Omit<WrappedStats, 'funFacts'>;
     isAdmin: boolean;
     userName: string;
-    pastDinnersCount: number;
+    currentUserId: number;
+    dinners: Dinner[];
+    ratings: Rating[];
+    penalties: Penalty[];
+    users: User[];
 }
 
-interface FactCandidate {
-    when: boolean;
-    text: string;
-}
+// Fun facts should be things NOT already shown on the other slides —
+// Cool, non-obvious stats computed from the raw data.
+export const buildFunFacts = (input: FactInput): string[] => {
+    const { stats, isAdmin, penalties } = input;
+    const facts = buildInsights(input);
 
-const buildCandidates = (input: FactInput): FactCandidate[] => {
-    const { stats, isAdmin, userName, pastDinnersCount } = input;
-    const name = isAdmin ? userName : 'Du';
-
-    const {
-        topDishes,
-        bottomDishes,
-        topFilms,
-        bottomFilms,
-        combinedRaters,
-        kindestRater: kindest,
-        harshestRater: harshest,
-    } = stats;
-
-    const bestDish = topDishes.at(0) ?? null;
-    const worstDish = bottomDishes.at(0) ?? null;
-    const bestFilm = topFilms.at(0) ?? null;
-    const worstFilm = bottomFilms.at(0) ?? null;
-    const bestRater = combinedRaters.at(0) ?? null;
-
-    const facts: FactCandidate[] = [
-        {
-            when: pastDinnersCount > 0,
-            text: `${String(pastDinnersCount)} middager har blitt arrangert så langt`,
-        },
-        {
-            when: stats.ratingsCount > 0,
-            text: isAdmin
-                ? `Totalt ${String(stats.ratingsCount)} middager og filmer har blitt ratet av gjengen`
-                : `${name} har ratet ${String(stats.ratingsCount)} middager og filmer`,
-        },
-        {
-            when: bestFilm !== null,
-            text: `🎬 Favorittfilmen ble «${bestFilm?.title ?? ''}» med ${String(bestFilm?.avgScore ?? 0)}/10 i snitt`,
-        },
-        {
-            when: bestDish !== null,
-            text: `🍽️ Beste retten var «${bestDish?.dish ?? ''}» hos ${bestDish?.hostName ?? ''} — ${String(bestDish?.avgFood ?? 0)}/10 på maten`,
-        },
-        {
-            when: bestRater !== null,
-            text: isAdmin
-                ? `🌟 ${bestRater?.name ?? ''} fikk best kombinerte snitt på middagene sine (${String(bestRater?.avgCombined ?? 0)}/10)`
-                : `🌟 Middager du var vert for fikk ${String(bestRater?.avgCombined ?? 0)}/10 i kombinert snitt`,
-        },
-        {
-            when: stats.avgFilmScoreGiven !== null,
-            text: isAdmin
-                ? `Gjengen gir filmer ${String(stats.avgFilmScoreGiven ?? 0)}/10 i snitt`
-                : `${name} gir filmer ${String(stats.avgFilmScoreGiven ?? 0)}/10 i snitt`,
-        },
-        {
-            when: !isAdmin && stats.penaltyTotal > 0,
-            text: `🎁 ${String(stats.penaltyTotal)} ekstrapoeng totalt`,
-        },
-        {
-            when: !isAdmin && stats.penaltyTotal < 0,
-            text: `😬 ${String(stats.penaltyTotal)} i trekkpoeng totalt — skjerp deg!`,
-        },
-        {
-            when: isAdmin && stats.penaltyCount > 0,
-            text: `⚖️ ${String(stats.penaltyCount)} bonus/trekk utdelt totalt (${String(stats.penaltyTotal)} poeng i snitt per tildeling)`,
-        },
-        {
-            when:
-                kindest !== null &&
-                harshest !== null &&
-                kindest.name !== harshest.name,
-            text: `😇 ${kindest?.name ?? ''} er snillest på film (${String(kindest?.avg ?? 0)}/10), mens ${harshest?.name ?? ''} er tøffest (${String(harshest?.avg ?? 0)}/10)`,
-        },
-    ];
-
-    // Worst picks only make sense as facts when they differ from the best.
-    if (
-        worstFilm !== null &&
-        bestFilm !== null &&
-        worstFilm.title !== bestFilm.title
-    ) {
-        facts.push({
-            when: true,
-            text: `💀 ${worstFilm.title} skuffet mest — bare ${String(worstFilm.avgScore)}/10`,
-        });
+    // The personal penalty total is not shown anywhere else.
+    if (!isAdmin && stats.penaltyTotal > 0) {
+        facts.push(
+            `🎁 Du fikk ${String(stats.penaltyTotal)} ekstrapoeng i bonus totalt`
+        );
     }
 
-    if (
-        worstDish !== null &&
-        bestDish !== null &&
-        worstDish.dish !== bestDish.dish
-    ) {
-        facts.push({
-            when: true,
-            text: `🤢 Verste retten var «${worstDish.dish}» hos ${worstDish.hostName} — bare ${String(worstDish.avgFood)}/10`,
-        });
+    if (!isAdmin && stats.penaltyTotal < 0) {
+        facts.push(
+            `😬 Du fikk ${String(stats.penaltyTotal)} i trekkpoeng totalt — skjerp deg!`
+        );
+    }
+
+    if (isAdmin && stats.penaltyCount > 0) {
+        const avgPenalty =
+            Math.round(
+                (penalties.reduce((sum, penalty) => sum + penalty.points, 0) /
+                    stats.penaltyCount) *
+                    10
+            ) / 10;
+        facts.push(
+            `⚖️ ${String(stats.penaltyCount)} bonus/trekk utdelt — i snitt ${String(avgPenalty)} poeng per tildeling`
+        );
     }
 
     return facts;
 };
-
-export const buildFunFacts = (input: FactInput): string[] =>
-    buildCandidates(input)
-        .filter((candidate) => candidate.when)
-        .map((candidate) => candidate.text);

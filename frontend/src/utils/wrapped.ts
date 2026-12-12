@@ -328,7 +328,11 @@ export const computeWrapped = (input: {
             stats: base,
             isAdmin,
             userName: currentUser.name,
-            pastDinnersCount: pastDinners.length,
+            currentUserId: currentUser.id,
+            dinners,
+            ratings,
+            penalties,
+            users,
         }),
     };
 };
