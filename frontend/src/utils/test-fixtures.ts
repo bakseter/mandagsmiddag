@@ -58,8 +58,9 @@ export const makeRating = (
     userId: number,
     dinnerId: number,
     filmScore: number,
-    dinnerScore: number | null
-): Rating => ({ id, userId, dinnerId, filmScore, dinnerScore });
+    dinnerScore: number | null,
+    createdAt?: string
+): Rating => ({ id, userId, dinnerId, filmScore, dinnerScore, createdAt });
 
 export const makePenalty = (
     id: number,

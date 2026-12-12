@@ -1,9 +1,17 @@
-import { differenceInCalendarDays, isPast } from 'date-fns';
+import { differenceInCalendarDays, format, isPast } from 'date-fns';
+import { nb } from 'date-fns/locale';
 
 import type { Dinner } from '@/api/dinner';
-import type { Penalty } from '@/api/penalty';
 import type { Rating } from '@/api/rating';
 import type { User } from '@/api/user';
+
+// A fun fact is shown on its own slide, so it gets a headline and a detail
+// Line instead of one flat string.
+export interface WrappedFact {
+    emoji: string;
+    title: string;
+    detail: string;
+}
 
 export interface InsightInput {
     isAdmin: boolean;
@@ -11,7 +19,6 @@ export interface InsightInput {
     currentUserId: number;
     dinners: Dinner[];
     ratings: Rating[];
-    penalties: Penalty[];
     users: User[];
 }
 
@@ -32,6 +39,18 @@ const pastDinnersAsc = (dinners: Dinner[]): Dinner[] =>
 
 const nameOf = (users: User[], id: number): string =>
     users.find((user) => user.id === id)?.name ?? 'Ukjent';
+
+const formatDate = (date: string): string =>
+    format(new Date(date), 'd. MMM yyyy', { locale: nb });
+
+// Describes the dinner a fact is about: dish, host, date and film.
+const dinnerSummary = (dinner: Dinner, users: User[]): string => {
+    const dish = dinner.food ?? 'ukjent rett';
+    const film = dinner.filmTitle ?? 'ukjent film';
+    const host = nameOf(users, dinner.hostUserId);
+
+    return `«${dish}» hos ${host} ${formatDate(dinner.date)} — med filmen «${film}»`;
+};
 
 interface DinnerInsight {
     dinner: Dinner;
@@ -109,7 +128,7 @@ const firstHalf = <T>(items: T[]): T[] =>
 const secondHalf = <T>(items: T[]): T[] =>
     items.slice(Math.ceil(items.length / 2));
 
-const driftText = (insights: DinnerInsight[]): string | null => {
+const driftFact = (insights: DinnerInsight[]): WrappedFact | null => {
     if (insights.length < 4) {
         return null;
     }
@@ -128,23 +147,35 @@ const driftText = (insights: DinnerInsight[]): string | null => {
     const diff = round1(lateFilm - earlyFilm);
 
     if (Math.abs(diff) < 0.5) {
-        return '🎭 Gjengen har vært like strenge hele året — ingen sesongdrift i film-scorene';
+        return {
+            emoji: '🎭',
+            title: 'Ingen sesongdrift',
+            detail: 'Gjengen har vært like strenge hele året — film-scorene i første og andre halvdel av året er helt like.',
+        };
     }
 
     return diff > 0
-        ? `📈 Filmer ble ratet ${String(diff)} poeng høyere i andre halvdel av året — kanskje bedre filmvalg, eller snillere gjeng?`
-        : `📉 Filmer ble ratet ${String(Math.abs(diff))} poeng lavere i andre halvdel av året — kravene har økt!`;
+        ? {
+              emoji: '📈',
+              title: 'Filmer ble bedre ratet mot slutten',
+              detail: `Film-scorene var ${String(diff)} poeng høyere i andre halvdel av året — kanskje bedre filmvalg, eller en snillere gjeng?`,
+          }
+        : {
+              emoji: '📉',
+              title: 'Kravene økte mot slutten',
+              detail: `Film-scorene var ${String(Math.abs(diff))} poeng lavere i andre halvdel av året — gjengen ble tøffere!`,
+          };
 };
 
-const perfectTenShare = (insights: DinnerInsight[]): string | null => {
+const perfectTenFact = (insights: DinnerInsight[]): WrappedFact | null => {
     const allFilm = insights.flatMap((item) => item.filmScores);
     const allFood = insights.flatMap((item) => item.foodScores);
+    const total = allFilm.length + allFood.length;
 
-    if (allFilm.length + allFood.length < 10) {
+    if (total < 10) {
         return null;
     }
 
-    const total = allFilm.length + allFood.length;
     const tens = [...allFilm, ...allFood].filter((score) => score >= 10).length;
 
     if (tens === 0) {
@@ -153,34 +184,14 @@ const perfectTenShare = (insights: DinnerInsight[]): string | null => {
 
     const pct = Math.round((tens / total) * 100);
 
-    return `💯 ${String(tens)} av ${String(total)} ratings (${String(pct)}%) var en perfekt 10'er`;
+    return {
+        emoji: '💯',
+        title: 'Andel perfekte 10-ere',
+        detail: `${String(tens)} av ${String(total)} ratings (${String(pct)}%) var en perfekt 10'er — gjengen er sjenerøs!`,
+    };
 };
 
-const rewatchText = (dinners: Dinner[]): string | null => {
-    const counts = new Map<string, number>();
-
-    for (const dinner of pastDinnersAsc(dinners)) {
-        if (dinner.filmTitle) {
-            const key = dinner.filmTitle.toLowerCase();
-            counts.set(key, (counts.get(key) ?? 0) + 1);
-        }
-    }
-
-    const repeated = [...counts.entries()].filter((entry) => entry[1] > 1);
-
-    if (repeated.length === 0) {
-        return null;
-    }
-
-    const topRepeated = repeated
-        .toSorted((first, second) => second[1] - first[1])
-        .at(0);
-    const count = topRepeated?.[1] ?? 0;
-
-    return `🔁 En film ble faktisk sett ${String(count)} ganger — gjengen liker tydeligvis en god repriser (hvilken film, sier vi ikke)`;
-};
-
-const personalBiasText = (input: InsightInput): string | null => {
+const personalBiasFact = (input: InsightInput): WrappedFact | null => {
     if (input.isAdmin) {
         return null;
     }
@@ -206,31 +217,19 @@ const personalBiasText = (input: InsightInput): string | null => {
     }
 
     return diff > 0
-        ? `🎬🍽️ Du rater filmer ${String(diff)} poeng høyere enn mat — du er en filmmenneske på mandager`
-        : `🍽️🎬 Du rater mat ${String(Math.abs(diff))} poeng høyere enn film — dette er middag først, film sist`;
+        ? {
+              emoji: '🎬🍽️',
+              title: 'Du er et filmmenneske',
+              detail: `Du rater filmer ${String(diff)} poeng høyere enn mat — på mandager er det film først, middag sist.`,
+          }
+        : {
+              emoji: '🍽️🎬',
+              title: 'Maten kommer først for deg',
+              detail: `Du rater mat ${String(Math.abs(diff))} poeng høyere enn film — dette er middag først, film sist.`,
+          };
 };
 
-const biggestPenaltyText = (
-    penalties: Penalty[],
-    users: User[]
-): string | null => {
-    const biggest = maxBy(penalties, (penalty) => Math.abs(penalty.points));
-
-    if (!biggest) {
-        return null;
-    }
-
-    const who = nameOf(users, biggest.userId);
-    const emoji = biggest.points > 0 ? '🎁' : '😬';
-    const pointsText =
-        biggest.points > 0
-            ? `+${String(biggest.points)} poeng`
-            : `${String(biggest.points)} poeng`;
-
-    return `${emoji} Største enkelt-tildeling: ${who} fikk ${pointsText} — «${biggest.reason}»`;
-};
-
-const weekdayText = (dinners: Dinner[]): string | null => {
+const weekdayFact = (dinners: Dinner[]): WrappedFact | null => {
     const past = pastDinnersAsc(dinners);
 
     if (past.length < 3) {
@@ -255,7 +254,11 @@ const weekdayText = (dinners: Dinner[]): string | null => {
             .map((day) => dayNames[day])
             .join(' og ');
 
-        return `🗓️ ${String(otherDays)} av middagene har faktisk ikke vært på mandag — de landet på ${offDays}!`;
+        return {
+            emoji: '🗓️',
+            title: 'Ikke alle var på mandag',
+            detail: `${String(otherDays)} av ${String(past.length)} middager har faktisk ikke vært på mandag — de landet på ${offDays}!`,
+        };
     }
 
     const spanDays = differenceInCalendarDays(
@@ -268,10 +271,14 @@ const weekdayText = (dinners: Dinner[]): string | null => {
         return null;
     }
 
-    return `🗓️ Alle ${String(past.length)} middager har vært på mandag — ${String(weeks)} uker på rad uten unntak`;
+    return {
+        emoji: '🗓️',
+        title: 'Hver middag på mandag',
+        detail: `Alle ${String(past.length)} middager har vært på mandag — ${String(weeks)} uker på rad uten unntak.`,
+    };
 };
 
-const longestDinnerText = (dinners: Dinner[]): string | null => {
+const longestGapFact = (dinners: Dinner[]): WrappedFact | null => {
     const past = pastDinnersAsc(dinners);
 
     if (past.length < 2) {
@@ -295,13 +302,17 @@ const longestDinnerText = (dinners: Dinner[]): string | null => {
         return null;
     }
 
-    return `⏳ Lengste opphold mellom to middager var ${String(longestGap)} dager — det var stille en stund!`;
+    return {
+        emoji: '⏳',
+        title: 'Lengste pause mellom middager',
+        detail: `Lengste opphold mellom to middager var ${String(longestGap)} dager — det var stille en stund!`,
+    };
 };
 
 type InsightFn = (
     input: InsightInput,
     insights: DinnerInsight[]
-) => string | null;
+) => WrappedFact | null;
 
 const insightFns: InsightFn[] = [
     (input, insights) => {
@@ -311,7 +322,11 @@ const insightFns: InsightFn[] = [
             return null;
         }
 
-        return `🤯 Mest omstridte filmen var «${controversial.dinner.filmTitle ?? 'ukjent'}» — ${String(controversial.filmSpread)} poeng mellom høyeste og laveste rating hos ${nameOf(input.users, controversial.dinner.hostUserId)}`;
+        return {
+            emoji: '🤯',
+            title: `Mest omstridt: «${controversial.dinner.filmTitle ?? 'ukjent'}»`,
+            detail: `${dinnerSummary(controversial.dinner, input.users)} — ${String(controversial.filmSpread)} poeng mellom høyeste og laveste rating!`,
+        };
     },
     (input, insights) => {
         const gap = biggestGap(insights);
@@ -320,21 +335,23 @@ const insightFns: InsightFn[] = [
             return null;
         }
 
-        return `⚖️ Størst film-vs-mat-forskjell: hos ${nameOf(input.users, gap.dinner.hostUserId)} — ${gapDirection(gap)} med ${String(Math.abs(round1(gap.gap ?? 0)))} poeng`;
+        return {
+            emoji: '⚖️',
+            title: 'Størst film-vs-mat-forskjell',
+            detail: `${dinnerSummary(gap.dinner, input.users)} — her ${gapDirection(gap)} med ${String(Math.abs(round1(gap.gap ?? 0)))} poeng.`,
+        };
     },
-    (_input, insights) => driftText(insights),
-    (_input, insights) => perfectTenShare(insights),
-    (input) => rewatchText(input.dinners),
-    (input) => personalBiasText(input),
-    (input) => biggestPenaltyText(input.penalties, input.users),
-    (input) => weekdayText(input.dinners),
-    (input) => longestDinnerText(input.dinners),
+    (_input, insights) => driftFact(insights),
+    (_input, insights) => perfectTenFact(insights),
+    (input) => personalBiasFact(input),
+    (input) => weekdayFact(input.dinners),
+    (input) => longestGapFact(input.dinners),
 ];
 
-export const buildInsights = (input: InsightInput): string[] => {
+export const buildDinnerInsights = (input: InsightInput): WrappedFact[] => {
     const insights = dinnerInsights(input.dinners, input.ratings);
 
     return insightFns
         .map((fn) => fn(input, insights))
-        .filter((fact): fact is string => fact !== null);
+        .filter((fact): fact is WrappedFact => fact !== null);
 };

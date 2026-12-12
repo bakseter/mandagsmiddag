@@ -218,9 +218,73 @@ describe('computeWrapped — admin (group) scope', () => {
         expect(stats.kindestRater).toEqual({ name: 'Carol', avg: 9 });
     });
 
-    it('returns fun facts as an array', () => {
+    it('returns fun facts as structured facts', () => {
         const stats = computeAdmin();
         expect(Array.isArray(stats.funFacts)).toBe(true);
+        for (const fact of stats.funFacts) {
+            expect(fact.emoji).toBeTruthy();
+            expect(fact.title).toBeTruthy();
+            expect(fact.detail).toBeTruthy();
+        }
+    });
+
+    it('ranks slowest raters by avg days between dinner and rating', () => {
+        const fixture = buildFixture();
+        // Carol rated dinner 1 (40 days ago) 30 days after it happened,
+        // Bob rated dinner 1 the day after. Others have no timestamps.
+        const ratings: Rating[] = [
+            makeRating(1, 2, 1, 8, 9, daysAgo(39)), // 1 day after dinner
+            makeRating(2, 3, 1, 10, 7, daysAgo(10)), // 30 days after dinner
+            makeRating(3, 1, 2, 6, null), // No timestamp -> excluded
+        ];
+        const stats = computeWrapped({
+            currentUser: fixture.users[0]!,
+            isAdmin: true,
+            dinners: fixture.dinners,
+            ratings,
+            penalties: [],
+            users: fixture.users,
+            scores: [],
+            ownScore: null,
+        });
+        expect(stats.slowestRaters.map((rater) => rater.name)).toEqual([
+            'Carol',
+            'Bob',
+        ]);
+        expect(stats.slowestRaters[0]).toMatchObject({
+            avgDaysLate: 30,
+            ratingsCount: 1,
+        });
+        expect(stats.slowestRaters[1]).toMatchObject({
+            avgDaysLate: 1,
+            ratingsCount: 1,
+        });
+        // Alice has no timestamped ratings -> excluded.
+        expect(
+            stats.slowestRaters.some((rater) => rater.name === 'Alice')
+        ).toBe(false);
+    });
+
+    it('scopes slowest raters to the current user in personal mode', () => {
+        const fixture = buildFixture();
+        const bob = fixture.users[1]!;
+        const ratings: Rating[] = [
+            makeRating(1, 2, 1, 8, 9, daysAgo(35)), // 5 days late
+            makeRating(2, 3, 1, 10, 7, daysAgo(10)), // 30 days late
+        ];
+        const stats = computeWrapped({
+            currentUser: bob,
+            isAdmin: false,
+            dinners: fixture.dinners,
+            ratings,
+            penalties: [],
+            users: fixture.users,
+            scores: [],
+            ownScore: null,
+        });
+        expect(stats.slowestRaters).toHaveLength(1);
+        expect(stats.slowestRaters[0]?.name).toBe('Bob');
+        expect(stats.slowestRaters[0]?.avgDaysLate).toBe(5);
     });
 });
 

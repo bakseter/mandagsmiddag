@@ -1,35 +1,47 @@
-import { Award, Crown, Medal, PartyPopper, Sparkles, Star } from 'lucide-react';
+import { Award, Crown, Medal, PartyPopper, Sparkles } from 'lucide-react';
 
 import {
     BigNumber,
     Confetti,
+    OutlineText,
     SlideShell,
+    type SlideTheme,
 } from '@/components/wrapped/slide-shell';
-import type { CombinedRaterStat, WrappedStats } from '@/utils/wrapped';
+import type { WrappedFact, WrappedStats } from '@/utils/wrapped';
 
 interface SlideProps {
     stats: WrappedStats;
 }
 
+const light = (bg: string, accent: string): SlideTheme => ({
+    bg,
+    accent,
+    dark: false,
+});
+
+const dark = (bg: string, accent: string): SlideTheme => ({
+    bg,
+    accent,
+    dark: true,
+});
+
 export const IntroSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-violet-900 via-purple-800 to-fuchsia-700">
+    <SlideShell theme={dark('#0c0a09', '#fbbf24')}>
         <div className="wrapped-pop">
-            <PartyPopper size={56} className="mx-auto mb-6 text-amber-300" />
+            <PartyPopper size={56} className="mx-auto mb-8 text-amber-400" />
         </div>
-        <h1
-            className="wrapped-reveal text-5xl font-black tracking-tight md:text-7xl"
-            style={{ animationDelay: '150ms' }}
-        >
-            Mandagsmiddag
+        <h1 className="wrapped-reveal text-6xl font-black tracking-tighter md:text-8xl">
+            MANDAGS-
         </h1>
         <h2
-            className="wrapped-shimmer wrapped-reveal mt-2 text-5xl font-black tracking-tight md:text-7xl"
-            style={{ animationDelay: '350ms' }}
+            className="wrapped-reveal mt-1 text-6xl font-black tracking-tighter md:text-8xl"
+            style={{ animationDelay: '200ms', color: '#fbbf24' }}
         >
-            Wrapped
+            MIDDAG
         </h2>
+        <OutlineText animationDelay={350}>WRAPPED</OutlineText>
         <p
-            className="wrapped-reveal mt-6 max-w-md text-lg text-white/80"
+            className="wrapped-reveal mt-8 max-w-md text-lg opacity-70"
             style={{ animationDelay: '600ms' }}
         >
             {stats.isPersonal
@@ -37,34 +49,37 @@ export const IntroSlide = ({ stats }: SlideProps) => (
                 : 'Hele gjengens år med mandagsmiddag 🎬🍽️'}
         </p>
         <p
-            className="wrapped-reveal mt-10 text-xs uppercase tracking-[0.3em] text-white/50"
+            className="wrapped-reveal mt-10 text-xs uppercase tracking-[0.3em] opacity-40"
             style={{ animationDelay: '900ms' }}
         >
-            Trykk eller bruk piltastene for å bla
+            Klikk eller bruk piltastene for å bla
         </p>
     </SlideShell>
 );
 
 export const CountSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-indigo-900 via-blue-800 to-cyan-600">
+    <SlideShell theme={light('#fafaf9', '#0ea5e9')}>
         <Sparkles
             size={48}
-            className="wrapped-pop mx-auto mb-8 text-cyan-300"
+            className="wrapped-pop mx-auto mb-10 text-sky-500"
         />
-        <div className="flex flex-wrap items-center justify-center gap-10 md:gap-24">
+        <OutlineText animationDelay={150}>SÅ MYE</OutlineText>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-12 md:gap-28">
             <BigNumber
                 value={stats.dinnersCount}
                 label="middager holdt"
-                animationDelay={200}
+                accent="#0ea5e9"
+                animationDelay={250}
             />
             <BigNumber
                 value={stats.ratingsCount}
                 label="middager/filmer ratet"
-                animationDelay={500}
+                accent="#0ea5e9"
+                animationDelay={550}
             />
         </div>
         <p
-            className="wrapped-reveal mt-10 text-white/70"
+            className="wrapped-reveal mt-12 opacity-60"
             style={{ animationDelay: '900ms' }}
         >
             {stats.isPersonal
@@ -75,17 +90,24 @@ export const CountSlide = ({ stats }: SlideProps) => (
 );
 
 export const PointsSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-amber-800 via-orange-700 to-rose-600">
-        <Crown size={48} className="wrapped-pop mx-auto mb-8 text-amber-300" />
-        <BigNumber
-            value={stats.totalPoints}
-            label="poeng"
-            animationDelay={200}
+    <SlideShell theme={dark('#1c1917', '#fb923c')}>
+        <Crown
+            size={48}
+            className="wrapped-pop mx-auto mb-10 text-orange-400"
         />
+        <OutlineText animationDelay={150}>DINE POENG</OutlineText>
+        <div className="mt-8">
+            <BigNumber
+                value={stats.totalPoints}
+                label="poeng totalt"
+                accent="#fb923c"
+                animationDelay={300}
+            />
+        </div>
         {stats.ownRank && stats.leader && !stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-8 text-lg text-white/85"
-                style={{ animationDelay: '600ms' }}
+                className="wrapped-reveal mt-10 text-lg opacity-80"
+                style={{ animationDelay: '700ms' }}
             >
                 {stats.ownRank === 1
                     ? `🥇 Du leder an med ${String(stats.totalPoints)} poeng!`
@@ -94,8 +116,8 @@ export const PointsSlide = ({ stats }: SlideProps) => (
         )}
         {stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-8 text-lg text-white/85"
-                style={{ animationDelay: '600ms' }}
+                className="wrapped-reveal mt-10 text-lg opacity-80"
+                style={{ animationDelay: '700ms' }}
             >
                 1 poeng per film + 1 poeng per middag, pluss bonus/trekk
             </p>
@@ -103,54 +125,56 @@ export const PointsSlide = ({ stats }: SlideProps) => (
     </SlideShell>
 );
 
-export const FunFactsSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-purple-900 via-violet-800 to-indigo-700">
-        <Sparkles
-            size={48}
-            className="wrapped-pop mx-auto mb-8 text-violet-300"
-        />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Fun facts
+// One fun fact per slide, like a presentation.
+export const FactSlide = ({ fact }: { fact: WrappedFact }) => (
+    <SlideShell theme={light('#fefce8', '#ca8a04')}>
+        <div
+            className="wrapped-pop text-7xl"
+            style={{ animationDelay: '100ms' }}
+        >
+            {fact.emoji}
+        </div>
+        <div className="mt-8">
+            <OutlineText animationDelay={250}>{fact.title}</OutlineText>
+        </div>
+        <p
+            className="wrapped-reveal mt-8 max-w-xl text-xl leading-relaxed opacity-80"
+            style={{ animationDelay: '550ms' }}
+        >
+            {fact.detail}
         </p>
-        <ul className="mt-6 max-w-xl space-y-4 text-left">
-            {stats.funFacts.map((fact, index) => (
-                <li
-                    key={fact}
-                    className="wrapped-reveal rounded-xl bg-white/10 px-4 py-3 text-sm text-white/90 backdrop-blur"
-                    style={{ animationDelay: `${String(250 + index * 180)}ms` }}
-                >
-                    {fact}
-                </li>
-            ))}
-            {stats.funFacts.length === 0 && (
-                <li className="wrapped-reveal text-white/70">
-                    Ingen fun facts enda — kom på neste middag!
-                </li>
-            )}
-        </ul>
+        <p
+            className="wrapped-reveal mt-12 text-xs uppercase tracking-[0.3em] opacity-40"
+            style={{ animationDelay: '850ms' }}
+        >
+            Fun fact
+        </p>
     </SlideShell>
 );
 
 export const PersonalitySlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-teal-900 via-emerald-800 to-green-700">
+    <SlideShell theme={dark('#042f2e', '#34d399')}>
         <Award
             size={48}
-            className="wrapped-pop mx-auto mb-8 text-emerald-300"
+            className="wrapped-pop mx-auto mb-10 text-emerald-400"
         />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            {stats.isPersonal ? 'Din rating-personlighet' : 'Gjengens snitt'}
-        </p>
-        <div className="mt-6 space-y-5">
+        <OutlineText animationDelay={150}>
+            {stats.isPersonal ? 'DIN RATING-PERSONLIGHET' : 'GJENGENS SNITT'}
+        </OutlineText>
+        <div className="mt-10 flex items-center justify-center gap-14">
             {stats.avgFilmScoreGiven !== null && (
                 <div
-                    className="wrapped-pop"
-                    style={{ animationDelay: '250ms' }}
+                    className="wrapped-pop text-center"
+                    style={{ animationDelay: '300ms' }}
                 >
-                    <div className="text-5xl font-black">
+                    <div
+                        className="text-6xl font-black tracking-tighter md:text-7xl"
+                        style={{ color: '#34d399' }}
+                    >
                         {String(stats.avgFilmScoreGiven)}
-                        <span className="text-2xl text-white/60">/10</span>
+                        <span className="text-3xl opacity-50">/10</span>
                     </div>
-                    <div className="mt-1 text-xs uppercase tracking-widest text-white/60">
+                    <div className="mt-2 text-xs font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal
                             ? 'ditt filmsnitt'
                             : 'gjengens filmsnitt'}
@@ -159,14 +183,17 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
             )}
             {stats.avgFoodScoreGiven !== null && (
                 <div
-                    className="wrapped-pop"
-                    style={{ animationDelay: '450ms' }}
+                    className="wrapped-pop text-center"
+                    style={{ animationDelay: '500ms' }}
                 >
-                    <div className="text-5xl font-black">
+                    <div
+                        className="text-6xl font-black tracking-tighter md:text-7xl"
+                        style={{ color: '#34d399' }}
+                    >
                         {String(stats.avgFoodScoreGiven)}
-                        <span className="text-2xl text-white/60">/10</span>
+                        <span className="text-3xl opacity-50">/10</span>
                     </div>
-                    <div className="mt-1 text-xs uppercase tracking-widest text-white/60">
+                    <div className="mt-2 text-xs font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal
                             ? 'ditt matsnitt'
                             : 'gjengens matsnitt'}
@@ -177,107 +204,21 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
     </SlideShell>
 );
 
-const raterLabels = ['🥇', '🥈', '🥉', '4.', '5.'];
-
-const splitNote = (rater: CombinedRaterStat): string => {
-    const parts: string[] = [];
-
-    if (rater.avgFilm !== null) {
-        parts.push(`film ${String(rater.avgFilm)}`);
-    }
-
-    if (rater.avgFood !== null) {
-        parts.push(`mat ${String(rater.avgFood)}`);
-    }
-
-    if (parts.length === 0) {
-        return '';
-    }
-
-    return ` (${parts.join(' + ')}/10)`;
-};
-
-// Top 5 ranked by combined average of RECEIVED ratings (film + food) on
-// The dinners each person hosted.
-export const CombinedRatersSlide = ({ stats }: SlideProps) => {
-    const shown = stats.combinedRaters.slice(0, 5);
-
-    return (
-        <SlideShell gradient="from-amber-900 via-orange-800 to-rose-700">
-            <Star
-                size={48}
-                className="wrapped-pop mx-auto mb-8 fill-amber-300 text-amber-300"
-            />
-            <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-                {stats.isPersonal
-                    ? 'Ditt kombinerte snitt som vert'
-                    : 'Top 5 — best mottatte middager (kombinert snitt)'}
-            </p>
-            <ul className="mt-6 w-full max-w-xl space-y-3">
-                {shown.map((rater, index) => (
-                    <li
-                        key={rater.name}
-                        className="wrapped-reveal flex items-center gap-4 rounded-xl bg-white/10 px-5 py-3 text-left backdrop-blur"
-                        style={{
-                            animationDelay: `${String(250 + index * 200)}ms`,
-                        }}
-                    >
-                        <span className="w-8 text-2xl">
-                            {raterLabels[index] ?? String(index + 1)}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                            <div className="truncate text-lg font-bold">
-                                {rater.name}
-                                {stats.isPersonal && ' (deg)'}
-                            </div>
-                            <div className="text-xs text-white/60">
-                                {String(rater.ratingsCount)}{' '}
-                                {rater.ratingsCount === 1
-                                    ? 'mottatt rating'
-                                    : 'mottatte ratings'}
-                                {splitNote(rater)}
-                            </div>
-                        </div>
-                        <div className="text-xl font-black text-amber-300">
-                            {String(rater.avgCombined)}
-                            <span className="text-sm text-white/60">/10</span>
-                        </div>
-                    </li>
-                ))}
-                {shown.length === 0 && (
-                    <li className="wrapped-reveal text-white/70">
-                        Ingen ratings enda.
-                    </li>
-                )}
-            </ul>
-            <p
-                className="wrapped-reveal mt-6 text-sm text-white/60"
-                style={{ animationDelay: '1400ms' }}
-            >
-                Sortert på kombinert snitt av mottatte ratings — parentesen
-                viser film- og mat-snitt hver for seg
-            </p>
-        </SlideShell>
-    );
-};
-
 export const RaterSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-blue-900 via-indigo-800 to-violet-700">
-        <Medal size={48} className="wrapped-pop mx-auto mb-8 text-indigo-300" />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Gjengens ratere
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-10">
+    <SlideShell theme={dark('#172554', '#818cf8')}>
+        <Medal size={44} className="wrapped-pop mx-auto mb-8 text-indigo-400" />
+        <OutlineText animationDelay={150}>GJENGENS RATERE</OutlineText>
+        <div className="mt-10 flex items-center justify-center gap-16">
             {stats.kindestRater && (
                 <div
                     className="wrapped-pop text-center"
-                    style={{ animationDelay: '250ms' }}
+                    style={{ animationDelay: '300ms' }}
                 >
-                    <div className="text-2xl">😇</div>
-                    <div className="mt-1 font-bold">
+                    <div className="text-3xl">😇</div>
+                    <div className="mt-2 text-xl font-bold">
                         {stats.kindestRater.name}
                     </div>
-                    <div className="text-sm text-emerald-300">
+                    <div className="text-sm text-emerald-400">
                         snillest — {String(stats.kindestRater.avg)}/10
                     </div>
                 </div>
@@ -285,20 +226,23 @@ export const RaterSlide = ({ stats }: SlideProps) => (
             {stats.harshestRater && (
                 <div
                     className="wrapped-pop text-center"
-                    style={{ animationDelay: '500ms' }}
+                    style={{ animationDelay: '550ms' }}
                 >
-                    <div className="text-2xl">🧐</div>
-                    <div className="mt-1 font-bold">
+                    <div className="text-3xl">🧐</div>
+                    <div className="mt-2 text-xl font-bold">
                         {stats.harshestRater.name}
                     </div>
-                    <div className="text-sm text-rose-300">
+                    <div className="text-sm text-rose-400">
                         tøffest — {String(stats.harshestRater.avg)}/10
                     </div>
                 </div>
             )}
         </div>
         {(!stats.kindestRater || !stats.harshestRater) && (
-            <p className="wrapped-reveal mt-6 text-white/70">
+            <p
+                className="wrapped-reveal mt-8 opacity-70"
+                style={{ animationDelay: '700ms' }}
+            >
                 Flere ratings trengs for å kåre snilleste og tøffeste rater.
             </p>
         )}
@@ -306,21 +250,21 @@ export const RaterSlide = ({ stats }: SlideProps) => (
 );
 
 export const OutroSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-fuchsia-900 via-purple-800 to-violet-900">
+    <SlideShell theme={dark('#500724', '#f472b6')}>
         <Confetti />
         <div className="wrapped-pop">
-            <PartyPopper size={64} className="mx-auto mb-8 text-amber-300" />
+            <PartyPopper size={56} className="mx-auto mb-8 text-pink-400" />
         </div>
         <h2
-            className="wrapped-shimmer wrapped-reveal text-5xl font-black md:text-6xl"
-            style={{ animationDelay: '200ms' }}
+            className="wrapped-reveal text-6xl font-black tracking-tighter md:text-7xl"
+            style={{ animationDelay: '200ms', color: '#f472b6' }}
         >
-            Takk for året!
+            TAKK FOR ÅRET!
         </h2>
         {stats.leader && !stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-6 text-xl text-white/90"
-                style={{ animationDelay: '500ms' }}
+                className="wrapped-reveal mt-8 text-xl opacity-85"
+                style={{ animationDelay: '550ms' }}
             >
                 👑 {stats.leader.name} tar hjem seieren med{' '}
                 {String(stats.leader.totalPoints)} poeng
@@ -328,15 +272,15 @@ export const OutroSlide = ({ stats }: SlideProps) => (
         )}
         {stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-6 text-xl text-white/90"
-                style={{ animationDelay: '500ms' }}
+                className="wrapped-reveal mt-8 text-xl opacity-85"
+                style={{ animationDelay: '550ms' }}
             >
                 Du samlet {String(stats.totalPoints)} poeng i år 🎉
             </p>
         )}
         <p
-            className="wrapped-reveal mt-10 text-sm uppercase tracking-[0.3em] text-white/50"
-            style={{ animationDelay: '800ms' }}
+            className="wrapped-reveal mt-12 text-xs uppercase tracking-[0.35em] opacity-40"
+            style={{ animationDelay: '850ms' }}
         >
             Vi sees neste mandag 🍽️🎬
         </p>

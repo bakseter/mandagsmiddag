@@ -6,7 +6,7 @@ import { useGetPenaltiesQuery } from '@/api/penalty';
 import { useGetRatingsQuery } from '@/api/rating';
 import { useGetScoreForUserQuery, useGetScoresQuery } from '@/api/score';
 import { useGetCurrentUserQuery, useGetUsersQuery } from '@/api/user';
-import { ProgressDots, SLIDE_MS } from '@/components/wrapped/slide-shell';
+import { ProgressDots } from '@/components/wrapped/slide-shell';
 import { ScoreTrendSlide } from '@/components/wrapped/slides-charts';
 import {
     BottomDishesSlide,
@@ -16,8 +16,11 @@ import {
 } from '@/components/wrapped/slides-dinner';
 import {
     CombinedRatersSlide,
+    SlowestRatersSlide,
+} from '@/components/wrapped/slides-lists';
+import {
     CountSlide,
-    FunFactsSlide,
+    FactSlide,
     IntroSlide,
     OutroSlide,
     PersonalitySlide,
@@ -49,7 +52,6 @@ const WrappedPage = () => {
         useGetScoreForUserQuery(null);
 
     const [slideIndex, setSlideIndex] = useState(0);
-    const [paused, setPaused] = useState(false);
 
     const stats = useMemo(() => {
         if (!currentUser) {
@@ -94,7 +96,11 @@ const WrappedPage = () => {
             <BottomFilmsSlide key="bottom-films" stats={stats} />,
             <ScoreTrendSlide key="score-trend" trend={scoreTrend} />,
             <CombinedRatersSlide key="combined-raters" stats={stats} />,
-            <FunFactsSlide key="facts" stats={stats} />,
+            <SlowestRatersSlide key="slowest" stats={stats} />,
+            // One slide per fun fact, like a presentation.
+            ...stats.funFacts.map((fact, index) => (
+                <FactSlide key={`fact-${String(index)}`} fact={fact} />
+            )),
             <PersonalitySlide key="personality" stats={stats} />,
         ];
 
@@ -113,20 +119,6 @@ const WrappedPage = () => {
             index - 1 < 0 ? slides.length - 1 : index - 1
         );
     }, [slides.length]);
-
-    useEffect(() => {
-        if (paused || slides.length === 0) {
-            return () => {
-                // Nothing to clean up
-            };
-        }
-
-        const timer = setTimeout(next, SLIDE_MS);
-
-        return () => {
-            clearTimeout(timer);
-        };
-    }, [next, paused, slideIndex, slides.length]);
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
@@ -156,11 +148,11 @@ const WrappedPage = () => {
 
     if (isLoading || !stats || !currentUser) {
         return (
-            <div className="flex min-h-[70vh] items-center justify-center rounded-3xl bg-gradient-to-br from-violet-900 via-purple-800 to-fuchsia-700 text-white shadow-2xl">
+            <div className="flex min-h-[78vh] items-center justify-center bg-stone-950 text-zinc-50">
                 <div className="text-center">
                     <Sparkles
                         size={40}
-                        className="mx-auto mb-4 animate-pulse text-amber-300"
+                        className="mx-auto mb-4 animate-pulse text-amber-400"
                     />
                     <p className="text-lg">Pakker inn året...</p>
                 </div>
@@ -169,25 +161,15 @@ const WrappedPage = () => {
     }
 
     return (
-        <div className="relative mx-auto max-w-3xl">
+        <div className="relative mx-auto max-w-5xl">
             {/* Key forces remount so slide animations replay on every change */}
-            <div
-                key={slideIndex}
-                onMouseEnter={() => {
-                    setPaused(true);
-                }}
-                onMouseLeave={() => {
-                    setPaused(false);
-                }}
-            >
-                {slides[slideIndex]}
-            </div>
+            <div key={slideIndex}>{slides[slideIndex]}</div>
 
-            <div className="mt-4 flex items-center justify-between">
+            <div className="mt-5 flex items-center justify-between">
                 <button
                     onClick={prev}
                     aria-label="Forrige slide"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white transition hover:bg-zinc-700"
+                    className="inline-flex h-11 w-11 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
                 >
                     <ChevronLeft size={20} />
                 </button>
@@ -197,7 +179,7 @@ const WrappedPage = () => {
                 <button
                     onClick={next}
                     aria-label="Neste slide"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white transition hover:bg-zinc-700"
+                    className="inline-flex h-11 w-11 items-center justify-center bg-zinc-900 text-white transition hover:bg-zinc-700"
                 >
                     <ChevronRight size={20} />
                 </button>

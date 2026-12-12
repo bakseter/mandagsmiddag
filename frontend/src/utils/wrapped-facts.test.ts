@@ -26,6 +26,7 @@ const makeStats = (
     topFilms: [],
     bottomFilms: [],
     combinedRaters: [],
+    slowestRaters: [],
     penaltyTotal: 0,
     penaltyCount: 0,
     biggestPenalty: null,
@@ -44,11 +45,47 @@ const makeInput = (overrides: Record<string, unknown> = {}) => ({
     dinners: [makeDinner(1, 1, daysAgo(30))],
     ratings: [],
     penalties: [],
-    users: [makeUser(1, 'Alice')],
+    users: [makeUser(1, 'Alice'), makeUser(2, 'Bob'), makeUser(3, 'Carol')],
     ...overrides,
 });
 
-describe('buildFunFacts — penalty facts', () => {
+describe('buildFunFacts — most-penalized fact', () => {
+    it('names who received the most bonus/deduction instances (>= 2)', () => {
+        const penalties = [
+            makePenalty(1, 2, 3),
+            makePenalty(2, 2, -1),
+            makePenalty(3, 2, 5),
+            makePenalty(4, 3, 2),
+        ];
+        const facts = buildFunFacts(makeInput({ penalties }));
+        const fact = facts.find((item) => item.emoji === '🃏');
+        expect(fact?.title).toContain('Flest bonus/trekk mottatt');
+        expect(fact?.detail).toContain('Bob');
+        expect(fact?.detail).toContain('3 bonus- eller trekkpoeng');
+    });
+
+    it('stays silent when nobody has 2+ instances', () => {
+        const penalties = [makePenalty(1, 2, 3), makePenalty(2, 3, -2)];
+        const facts = buildFunFacts(makeInput({ penalties }));
+        expect(facts.some((item) => item.emoji === '🃏')).toBe(false);
+    });
+
+    it('ignores penalties for dummy users', () => {
+        const users = [
+            makeUser(1, 'Alice'),
+            { id: 99, name: 'Kino', email: 'kino@example.com', isAdmin: false },
+        ];
+        const penalties = [
+            makePenalty(1, 99, 5),
+            makePenalty(2, 99, -5),
+            makePenalty(3, 99, 5),
+        ];
+        const facts = buildFunFacts(makeInput({ users, penalties }));
+        expect(facts.some((item) => item.emoji === '🃏')).toBe(false);
+    });
+});
+
+describe('buildFunFacts — personal penalty facts', () => {
     it('adds a positive personal bonus fact for non-admins', () => {
         const facts = buildFunFacts(
             makeInput({
@@ -56,12 +93,8 @@ describe('buildFunFacts — penalty facts', () => {
                 stats: makeStats({ isPersonal: true, penaltyTotal: 7 }),
             })
         );
-        expect(
-            facts.some(
-                (fact) =>
-                    fact.startsWith('🎁') && fact.includes('7 ekstrapoeng')
-            )
-        ).toBe(true);
+        const fact = facts.find((item) => item.emoji === '🎁');
+        expect(fact?.detail).toContain('7 ekstrapoeng');
     });
 
     it('adds a negative personal penalty fact for non-admins', () => {
@@ -71,12 +104,8 @@ describe('buildFunFacts — penalty facts', () => {
                 stats: makeStats({ isPersonal: true, penaltyTotal: -4 }),
             })
         );
-        expect(
-            facts.some(
-                (fact) =>
-                    fact.startsWith('😬') && fact.includes('-4 i trekkpoeng')
-            )
-        ).toBe(true);
+        const fact = facts.find((item) => item.emoji === '😬');
+        expect(fact?.detail).toContain('-4 i trekkpoeng');
     });
 
     it('adds no penalty fact when the total is zero', () => {
@@ -87,7 +116,7 @@ describe('buildFunFacts — penalty facts', () => {
             })
         );
         expect(
-            facts.some((fact) => fact.startsWith('🎁') || fact.startsWith('😬'))
+            facts.some((fact) => fact.emoji === '🎁' || fact.emoji === '😬')
         ).toBe(false);
     });
 
@@ -106,27 +135,32 @@ describe('buildFunFacts — penalty facts', () => {
                 stats: makeStats({ penaltyCount: 1, penaltyTotal: 10 }),
             })
         );
-        const fact = facts.find((item) => item.startsWith('⚖️'));
-        expect(fact).toContain('3 bonus/trekk utdelt'); // All 3, not the admin's 1
-        expect(fact).toContain('i snitt 2.7 poeng'); // 8/3 = 2.667 -> 2.7
+        const fact = facts.find((item) => item.emoji === '⚖️');
+        expect(fact?.detail).toContain('3 bonus/trekk utdelt'); // All 3, not the admin's 1
+        expect(fact?.detail).toContain('i snitt 2.7 poeng'); // 8/3 = 2.667 -> 2.7
     });
 
     it('adds no admin penalty fact when there are no penalties', () => {
         const facts = buildFunFacts(
             makeInput({ isAdmin: true, penalties: [] })
         );
-        expect(facts.some((fact) => fact.startsWith('⚖️'))).toBe(false);
+        expect(facts.some((fact) => fact.emoji === '⚖️')).toBe(false);
     });
 });
 
-describe('buildFunFacts — insight pass-through', () => {
-    it('includes insights computed from the raw data', () => {
+describe('buildFunFacts — structured output', () => {
+    it('every fact has emoji, title and detail', () => {
         const dinners = [
             makeDinner(1, 1, daysAgo(40), { filmTitle: 'Film' }),
-            makeDinner(2, 2, daysAgo(33), { filmTitle: 'Film' }), // Rewatch
+            makeDinner(2, 2, daysAgo(33), { filmTitle: 'Film' }),
             makeDinner(3, 1, daysAgo(26), { filmTitle: 'Film' }),
         ];
         const facts = buildFunFacts(makeInput({ dinners }));
-        expect(facts.some((fact) => fact.startsWith('🔁'))).toBe(true);
+        expect(facts.length).toBeGreaterThan(0);
+        for (const fact of facts) {
+            expect(fact.emoji.length).toBeGreaterThan(0);
+            expect(fact.title.length).toBeGreaterThan(0);
+            expect(fact.detail.length).toBeGreaterThan(0);
+        }
     });
 });

@@ -1,8 +1,13 @@
 import { format } from 'date-fns';
 import { nb } from 'date-fns/locale';
-import { Film, Skull, Star, Trophy, UtensilsCrossed } from 'lucide-react';
+import { Film, Skull, Star, Trophy } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { SlideShell } from '@/components/wrapped/slide-shell';
+import {
+    OutlineText,
+    SlideShell,
+    type SlideTheme,
+} from '@/components/wrapped/slide-shell';
 import type { DishStat, FilmStat, WrappedStats } from '@/utils/wrapped';
 
 const formatDate = (date: string): string =>
@@ -12,186 +17,219 @@ interface SlideProps {
     stats: WrappedStats;
 }
 
-const topLabels = ['🥇', '🥈', '🥉'];
+const topLabels = ['01', '02', '03'];
 const bottomLabels = ['💀', '😬', '🙈'];
+
+const Row = ({
+    label,
+    title,
+    subtitle,
+    score,
+    accent,
+    index,
+}: {
+    label: string;
+    title: string;
+    subtitle: string;
+    score: string;
+    accent: string;
+    index: number;
+}) => (
+    <li
+        className="wrapped-reveal flex items-center gap-5 border-l-4 bg-zinc-900/[0.04] px-5 py-3 text-left"
+        style={{
+            animationDelay: `${String(250 + index * 180)}ms`,
+            borderColor: accent,
+        }}
+    >
+        <span className="w-10 text-2xl font-black" style={{ color: accent }}>
+            {label}
+        </span>
+        <div className="min-w-0 flex-1">
+            <div className="truncate text-lg font-bold">{title}</div>
+            <div className="text-sm opacity-60">{subtitle}</div>
+        </div>
+        <div
+            className="flex items-center gap-1 text-2xl font-black"
+            style={{ color: accent }}
+        >
+            <Star size={18} className="fill-current" />
+            {score}
+            <span className="text-sm opacity-60">/10</span>
+        </div>
+    </li>
+);
 
 const DishRow = ({
     dish,
     index,
     labels,
+    accent,
 }: {
     dish: DishStat;
     index: number;
     labels: string[];
+    accent: string;
 }) => (
-    <li
-        className="wrapped-reveal flex items-center gap-4 rounded-xl bg-white/10 px-5 py-3 text-left backdrop-blur"
-        style={{ animationDelay: `${String(250 + index * 200)}ms` }}
-    >
-        <span className="text-2xl">{labels[index] ?? String(index + 1)}</span>
-        <div className="min-w-0 flex-1">
-            <div className="truncate text-lg font-bold">{dish.dish}</div>
-            <div className="text-sm text-white/65">
-                Hos {dish.hostName} — {formatDate(dish.dinner.date)}
-            </div>
-        </div>
-        <div className="text-xl font-black text-amber-300">
-            {String(dish.avgFood)}
-            <span className="text-sm text-white/60">/10</span>
-        </div>
-    </li>
+    <Row
+        label={labels[index] ?? String(index + 1)}
+        title={dish.dish}
+        subtitle={`Hos ${dish.hostName} — ${formatDate(dish.dinner.date)}`}
+        score={String(dish.avgFood)}
+        accent={accent}
+        index={index}
+    />
 );
 
 const FilmRow = ({
     film,
     index,
     labels,
+    accent,
 }: {
     film: FilmStat;
     index: number;
     labels: string[];
+    accent: string;
 }) => (
-    <li
-        className="wrapped-reveal flex items-center gap-4 rounded-xl bg-white/10 px-5 py-3 text-left backdrop-blur"
-        style={{ animationDelay: `${String(250 + index * 200)}ms` }}
-    >
-        <span className="text-2xl">{labels[index] ?? String(index + 1)}</span>
-        <div className="min-w-0 flex-1">
-            <div className="truncate text-lg font-bold">{film.title}</div>
-            <div className="text-sm text-white/65">
-                {String(film.ratingsCount)}{' '}
-                {film.ratingsCount === 1 ? 'rating' : 'ratings'} — så
-                {formatDate(film.dinnerDate)}
-            </div>
+    <Row
+        label={labels[index] ?? String(index + 1)}
+        title={film.title}
+        subtitle={`${String(film.ratingsCount)} ${
+            film.ratingsCount === 1 ? 'rating' : 'ratings'
+        } — så ${formatDate(film.dinnerDate)}`}
+        score={String(film.avgScore)}
+        accent={accent}
+        index={index}
+    />
+);
+
+const ListSlide = ({
+    theme,
+    icon,
+    heading,
+    accent,
+    children,
+    footer,
+}: {
+    theme: SlideTheme;
+    icon: ReactNode;
+    heading: string;
+    accent: string;
+    children: ReactNode;
+    footer: string;
+}) => (
+    <SlideShell theme={theme}>
+        <div className="wrapped-pop mx-auto mb-8" style={{ color: accent }}>
+            {icon}
         </div>
-        <div className="flex items-center gap-1 text-xl font-black text-amber-300">
-            <Star size={18} className="fill-amber-300" />
-            {String(film.avgScore)}
-            <span className="text-sm text-white/60">/10</span>
-        </div>
-    </li>
+        <OutlineText animationDelay={150}>{heading}</OutlineText>
+        <ul className="mt-8 w-full max-w-xl space-y-2">{children}</ul>
+        <p
+            className="wrapped-reveal mt-6 flex items-center gap-2 text-sm opacity-50"
+            style={{ animationDelay: '1100ms' }}
+        >
+            {footer}
+        </p>
+    </SlideShell>
 );
 
 export const TopDishesSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-emerald-900 via-teal-800 to-cyan-700">
-        <Trophy
-            size={48}
-            className="wrapped-pop mx-auto mb-8 text-emerald-300"
-        />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Årets beste retter — etter mat-score
-        </p>
-        <ul className="mt-6 w-full max-w-xl space-y-3">
-            {stats.topDishes.map((dish, index) => (
-                <DishRow
-                    key={dish.dinner.id}
-                    dish={dish}
-                    index={index}
-                    labels={topLabels}
-                />
-            ))}
-            {stats.topDishes.length === 0 && (
-                <li className="wrapped-reveal text-white/70">
-                    Ingen retter ratet enda.
-                </li>
-            )}
-        </ul>
-        <p
-            className="wrapped-reveal mt-6 flex items-center gap-2 text-sm text-white/60"
-            style={{ animationDelay: '900ms' }}
-        >
-            <UtensilsCrossed size={16} /> Kun mat-score teller her — film teller
-            ikke med
-        </p>
-    </SlideShell>
+    <ListSlide
+        theme={{ bg: '#ecfdf5', accent: '#059669', dark: false }}
+        icon={<Trophy size={44} />}
+        heading="ÅRETS BESTE RETTER"
+        accent="#059669"
+        footer="Kun mat-score teller her — film teller ikke med"
+    >
+        {stats.topDishes.map((dish, index) => (
+            <DishRow
+                key={dish.dinner.id}
+                dish={dish}
+                index={index}
+                labels={topLabels}
+                accent="#059669"
+            />
+        ))}
+        {stats.topDishes.length === 0 && (
+            <li className="wrapped-reveal opacity-70">
+                Ingen retter ratet enda.
+            </li>
+        )}
+    </ListSlide>
 );
 
 export const BottomDishesSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-zinc-900 via-neutral-800 to-stone-700">
-        <Skull size={48} className="wrapped-pop mx-auto mb-8 text-rose-400" />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Årets verste retter — etter mat-score
-        </p>
-        <ul className="mt-6 w-full max-w-xl space-y-3">
-            {stats.bottomDishes.map((dish, index) => (
-                <DishRow
-                    key={dish.dinner.id}
-                    dish={dish}
-                    index={index}
-                    labels={bottomLabels}
-                />
-            ))}
-            {stats.bottomDishes.length === 0 && (
-                <li className="wrapped-reveal text-white/70">
-                    Ingen retter ratet enda.
-                </li>
-            )}
-        </ul>
-        <p
-            className="wrapped-reveal mt-6 text-sm text-white/60"
-            style={{ animationDelay: '900ms' }}
-        >
-            Alle fortjener en ny sjanse neste gang 💪
-        </p>
-    </SlideShell>
+    <ListSlide
+        theme={{ bg: '#18181b', accent: '#fb7185', dark: true }}
+        icon={<Skull size={44} />}
+        heading="ÅRETS VERSTE RETTER"
+        accent="#fb7185"
+        footer="Alle fortjener en ny sjanse neste gang 💪"
+    >
+        {stats.bottomDishes.map((dish, index) => (
+            <DishRow
+                key={dish.dinner.id}
+                dish={dish}
+                index={index}
+                labels={bottomLabels}
+                accent="#fb7185"
+            />
+        ))}
+        {stats.bottomDishes.length === 0 && (
+            <li className="wrapped-reveal opacity-70">
+                Ingen retter ratet enda.
+            </li>
+        )}
+    </ListSlide>
 );
 
 export const TopFilmsSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-rose-900 via-pink-800 to-fuchsia-700">
-        <Film size={48} className="wrapped-pop mx-auto mb-8 text-pink-300" />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Årets beste filmer — etter film-score
-        </p>
-        <ul className="mt-6 w-full max-w-xl space-y-3">
-            {stats.topFilms.map((film, index) => (
-                <FilmRow
-                    key={film.title}
-                    film={film}
-                    index={index}
-                    labels={topLabels}
-                />
-            ))}
-            {stats.topFilms.length === 0 && (
-                <li className="wrapped-reveal text-white/70">
-                    Ingen filmer ratet enda.
-                </li>
-            )}
-        </ul>
-        <p
-            className="wrapped-reveal mt-6 flex items-center gap-2 text-sm text-white/60"
-            style={{ animationDelay: '900ms' }}
-        >
-            <Film size={16} /> Kun film-score teller her — mat teller ikke med
-        </p>
-    </SlideShell>
+    <ListSlide
+        theme={{ bg: '#fdf2f8', accent: '#db2777', dark: false }}
+        icon={<Film size={44} />}
+        heading="ÅRETS BESTE FILMER"
+        accent="#db2777"
+        footer="Kun film-score teller her — mat teller ikke med"
+    >
+        {stats.topFilms.map((film, index) => (
+            <FilmRow
+                key={film.title}
+                film={film}
+                index={index}
+                labels={topLabels}
+                accent="#db2777"
+            />
+        ))}
+        {stats.topFilms.length === 0 && (
+            <li className="wrapped-reveal opacity-70">
+                Ingen filmer ratet enda.
+            </li>
+        )}
+    </ListSlide>
 );
 
 export const BottomFilmsSlide = ({ stats }: SlideProps) => (
-    <SlideShell gradient="from-slate-900 via-gray-800 to-zinc-700">
-        <Skull size={48} className="wrapped-pop mx-auto mb-8 text-orange-400" />
-        <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-            Årets største skuffelser — etter film-score
-        </p>
-        <ul className="mt-6 w-full max-w-xl space-y-3">
-            {stats.bottomFilms.map((film, index) => (
-                <FilmRow
-                    key={film.title}
-                    film={film}
-                    index={index}
-                    labels={bottomLabels}
-                />
-            ))}
-            {stats.bottomFilms.length === 0 && (
-                <li className="wrapped-reveal text-white/70">
-                    Ingen filmer ratet enda.
-                </li>
-            )}
-        </ul>
-        <p
-            className="wrapped-reveal mt-6 text-sm text-white/60"
-            style={{ animationDelay: '900ms' }}
-        >
-            Vi så dem likevel — det er derfor vi er her 🎬
-        </p>
-    </SlideShell>
+    <ListSlide
+        theme={{ bg: '#0f172a', accent: '#fb923c', dark: true }}
+        icon={<Skull size={44} />}
+        heading="STØRSTE SKUFFELSER"
+        accent="#fb923c"
+        footer="Vi så dem likevel — det er derfor vi er her 🎬"
+    >
+        {stats.bottomFilms.map((film, index) => (
+            <FilmRow
+                key={film.title}
+                film={film}
+                index={index}
+                labels={bottomLabels}
+                accent="#fb923c"
+            />
+        ))}
+        {stats.bottomFilms.length === 0 && (
+            <li className="wrapped-reveal opacity-70">
+                Ingen filmer ratet enda.
+            </li>
+        )}
+    </ListSlide>
 );

@@ -1,6 +1,6 @@
 import { TrendingUp } from 'lucide-react';
 
-import { SlideShell } from '@/components/wrapped/slide-shell';
+import { OutlineText, SlideShell } from '@/components/wrapped/slide-shell';
 import type { TrendPoint } from '@/utils/wrapped-charts';
 
 const WIDTH = 640;
@@ -238,31 +238,30 @@ export const ScoreTrendSlide = ({ trend }: { trend: TrendPoint[] }) => {
     ];
 
     return (
-        <SlideShell gradient="from-cyan-950 via-blue-900 to-indigo-800">
+        <SlideShell theme={{ bg: '#0c0a09', accent: '#22d3ee', dark: true }}>
             <TrendingUp
                 size={44}
-                className="wrapped-pop mx-auto mb-6 text-cyan-300"
+                className="wrapped-pop mx-auto mb-8 text-cyan-400"
             />
-            <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-                Smak over tid — ble gjengen tøffere?
-            </p>
+            <OutlineText animationDelay={150}>SMAK OVER TID</OutlineText>
             {trend.length > 0 ? (
                 <div
-                    className="wrapped-reveal mt-6 w-full"
-                    style={{ animationDelay: '150ms' }}
+                    className="wrapped-reveal mt-8 w-full"
+                    style={{ animationDelay: '250ms' }}
                 >
                     <SvgChart lines={lines} max={max} xLabels={xLabels} />
                 </div>
             ) : (
-                <p className="wrapped-reveal mt-6 text-white/70">
+                <p className="wrapped-reveal mt-8 opacity-70">
                     Ingen ratings enda.
                 </p>
             )}
             <p
-                className="wrapped-reveal mt-4 text-sm text-white/60"
+                className="wrapped-reveal mt-6 text-sm opacity-50"
                 style={{ animationDelay: '2200ms' }}
             >
-                Gjennomsnittlig film- og mat-score per middag (0–10)
+                Gjennomsnittlig film- og mat-score per middag (0–10) — ble
+                gjengen tøffere?
             </p>
         </SlideShell>
     );

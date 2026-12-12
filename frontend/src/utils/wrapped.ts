@@ -6,6 +6,14 @@ import type { Rating } from '@/api/rating';
 import type { Score } from '@/api/score';
 import type { User } from '@/api/user';
 import { buildFunFacts } from '@/utils/wrapped-facts';
+import type { WrappedFact } from '@/utils/wrapped-insights';
+import {
+    raterPersonalities,
+    slowestRaterStats,
+    type SlowRaterStat,
+} from '@/utils/wrapped-raters';
+
+export type { SlowRaterStat, WrappedFact };
 
 export interface DishStat {
     dinner: Dinner;
@@ -61,8 +69,11 @@ export interface WrappedStats {
     // (group) or just yourself.
     combinedRaters: CombinedRaterStat[];
 
-    // Spotify-style fun facts
-    funFacts: string[];
+    // Top slowest raters: average days from dinner to rating, slowest first.
+    slowestRaters: SlowRaterStat[];
+
+    // Fun facts — one per slide
+    funFacts: WrappedFact[];
 
     // Penalties
     penaltyTotal: number;
@@ -88,13 +99,6 @@ const maxBy = <T>(items: T[], score: (item: T) => number): T | null =>
         ? null
         : items.reduce((best, item) =>
               score(item) > score(best) ? item : best
-          );
-
-const minBy = <T>(items: T[], score: (item: T) => number): T | null =>
-    items.length === 0
-        ? null
-        : items.reduce((worst, item) =>
-              score(item) < score(worst) ? item : worst
           );
 
 const nameOf = (users: User[], id: number): string =>
@@ -217,34 +221,6 @@ const receivedRaterStats = (
         })
         .toSorted((first, second) => second.avgCombined - first.avgCombined);
 
-const raterPersonalities = (
-    ratings: Rating[],
-    users: User[]
-): {
-    harshest: { name: string; avg: number } | null;
-    kindest: { name: string; avg: number } | null;
-} => {
-    const avgs: { name: string; avg: number }[] = [];
-
-    for (const user of users) {
-        if (!user.email.endsWith('@example.com')) {
-            const userRatings = ratings.filter(
-                (rating) => rating.userId === user.id
-            );
-            const filmAvg = avg(userRatings.map((rating) => rating.filmScore));
-
-            if (filmAvg !== null) {
-                avgs.push({ name: user.name, avg: filmAvg });
-            }
-        }
-    }
-
-    return {
-        harshest: minBy(avgs, (rater) => rater.avg),
-        kindest: maxBy(avgs, (rater) => rater.avg),
-    };
-};
-
 export const computeWrapped = (input: {
     currentUser: User;
     isAdmin: boolean;
@@ -308,6 +284,11 @@ export const computeWrapped = (input: {
         ? allRaters
         : allRaters.filter((rater) => rater.userId === currentUser.id);
 
+    const allSlowest = slowestRaterStats(pastDinners, pastRatings, users);
+    const slowestRaters = isAdmin
+        ? allSlowest
+        : allSlowest.filter((rater) => rater.userId === currentUser.id);
+
     const base: Omit<WrappedStats, 'funFacts'> = {
         isPersonal: !isAdmin,
         userName: currentUser.name,
@@ -322,6 +303,7 @@ export const computeWrapped = (input: {
         topFilms: rank(films, (film) => film.avgScore, 5, true),
         bottomFilms: rank(films, (film) => film.avgScore, 5, false),
         combinedRaters,
+        slowestRaters,
         penaltyTotal: myPenalties.reduce(
             (sum, penalty) => sum + penalty.points,
             0

@@ -1,41 +1,96 @@
 import { type ReactNode, useMemo } from 'react';
 
-export const SLIDE_MS = 6500;
+// Slides never autoscroll — the user clicks/keys to proceed.
+
+export interface SlideTheme {
+    // Background color of the canvas.
+    bg: string;
+    // Accent color used for shapes, numbers and highlights.
+    accent: string;
+    // Whether the canvas is dark (decides text color).
+    dark: boolean;
+}
 
 export const SlideShell = ({
     children,
-    gradient,
+    theme,
 }: {
     children: ReactNode;
-    gradient: string;
+    theme: SlideTheme;
 }) => (
     <div
-        className={`relative flex min-h-[70vh] w-full flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br ${gradient} p-8 text-center text-white shadow-2xl md:p-12`}
+        className={`relative flex min-h-[78vh] w-full flex-col items-center justify-center overflow-hidden p-8 text-center md:min-h-[82vh] md:p-14 ${
+            theme.dark ? 'text-zinc-50' : 'text-zinc-900'
+        }`}
+        style={{ backgroundColor: theme.bg }}
     >
-        {children}
+        {/* Bold background shapes — one solid block, one outline, one accent bar */}
+        <div
+            aria-hidden
+            className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rotate-12"
+            style={{ backgroundColor: theme.accent, opacity: 0.9 }}
+        />
+        <div
+            aria-hidden
+            className="pointer-events-none absolute -right-20 -bottom-28 h-96 w-96 rotate-45 border-[28px]"
+            style={{ borderColor: theme.accent, opacity: 0.35 }}
+        />
+        <div
+            aria-hidden
+            className="pointer-events-none absolute top-0 left-1/2 h-full w-24 -translate-x-1/2 opacity-[0.06]"
+            style={{ backgroundColor: theme.dark ? '#ffffff' : '#000000' }}
+        />
+        <div className="relative z-10 flex w-full flex-col items-center">
+            {children}
+        </div>
     </div>
 );
 
 export const BigNumber = ({
     value,
     label,
+    accent,
     animationDelay = 0,
 }: {
     value: number | string;
     label: string;
+    accent: string;
     animationDelay?: number;
 }) => (
     <div
         className="wrapped-pop"
         style={{ animationDelay: `${String(animationDelay)}ms` }}
     >
-        <div className="wrapped-shimmer text-7xl font-black tracking-tight md:text-8xl">
+        <div
+            className="text-8xl font-black tracking-tighter md:text-9xl"
+            style={{ color: accent }}
+        >
             {String(value)}
         </div>
-        <div className="mt-2 text-sm font-medium uppercase tracking-[0.2em] text-white/70">
+        <div className="mt-3 text-xs font-bold uppercase tracking-[0.35em] opacity-60">
             {label}
         </div>
     </div>
+);
+
+// Outlined display text for headlines.
+export const OutlineText = ({
+    children,
+    animationDelay = 0,
+}: {
+    children: ReactNode;
+    animationDelay?: number;
+}) => (
+    <span
+        className="wrapped-reveal inline-block text-5xl font-black tracking-tighter uppercase md:text-7xl"
+        style={{
+            animationDelay: `${String(animationDelay)}ms`,
+            WebkitTextStroke: '2px currentColor',
+            color: 'transparent',
+        }}
+    >
+        {children}
+    </span>
 );
 
 const confettiColors = [
@@ -104,18 +159,18 @@ export const ProgressDots = ({
 }) => (
     <div className="flex items-center gap-1.5">
         {Array.from({ length: total }, (unused, index) => {
-            let className = 'w-3 bg-white/25';
+            let className = 'w-3 bg-zinc-300';
 
             if (index === current) {
-                className = 'w-8 bg-white';
+                className = 'w-8 bg-zinc-900';
             } else if (index < current) {
-                className = 'w-3 bg-white/60';
+                className = 'w-3 bg-zinc-500';
             }
 
             return (
                 <div
                     key={index}
-                    className={`h-1.5 rounded-full transition-all duration-500 ${className}`}
+                    className={`h-1.5 transition-all duration-500 ${className}`}
                 />
             );
         })}
