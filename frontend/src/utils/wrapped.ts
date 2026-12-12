@@ -24,8 +24,10 @@ export interface FilmStat {
 }
 
 export interface CombinedRaterStat {
+    userId: number;
     name: string;
-    // Pooled average of all film and food scores the person has given.
+    // Pooled average of all film and food scores the person has RECEIVED
+    // (ratings on the dinners they hosted).
     avgCombined: number;
     avgFilm: number | null;
     avgFood: number | null;
@@ -54,8 +56,9 @@ export interface WrappedStats {
     topFilms: FilmStat[];
     bottomFilms: FilmStat[];
 
-    // Everyone ranked by their combined average rating (film + food pooled),
-    // Best first. The slide shows the top 5 (group) or just yourself.
+    // Everyone ranked by their combined average of RECEIVED ratings (film +
+    // Food pooled, on hosted dinners), best first. The slide shows the top 5
+    // (group) or just yourself.
     combinedRaters: CombinedRaterStat[];
 
     // Spotify-style fun facts
@@ -163,36 +166,44 @@ const filmStats = (dinners: Dinner[], ratings: Rating[]): FilmStat[] => {
     }));
 };
 
-// Everyone ranked by the pooled average of all scores they have given
-// (Film and food scores combined), best first. Dummy users excluded.
-const combinedRaterStats = (
+// Everyone ranked by the pooled average of all ratings they have RECEIVED
+// On the dinners they hosted (film and food scores combined), best first.
+// Dummy users excluded.
+const receivedRaterStats = (
+    dinners: Dinner[],
     ratings: Rating[],
     users: User[]
 ): CombinedRaterStat[] =>
     users
         .filter((user) => !user.email.endsWith('@example.com'))
         .flatMap((user) => {
-            const userRatings = ratings.filter(
-                (rating) => rating.userId === user.id
+            const hostedIds = new Set(
+                dinners
+                    .filter((dinner) => dinner.hostUserId === user.id)
+                    .map((dinner) => dinner.id)
+            );
+            const received = ratings.filter((rating) =>
+                hostedIds.has(rating.dinnerId)
             );
 
-            if (userRatings.length === 0) {
+            if (received.length === 0) {
                 return [];
             }
 
-            const filmScores = userRatings.map((rating) => rating.filmScore);
-            const foodScores = userRatings
+            const filmScores = received.map((rating) => rating.filmScore);
+            const foodScores = received
                 .map((rating) => rating.dinnerScore)
                 .filter((score): score is number => score !== null);
             const allScores = [...filmScores, ...foodScores];
 
             return [
                 {
+                    userId: user.id,
                     name: user.name,
                     avgCombined: avg(allScores) ?? 0,
                     avgFilm: avg(filmScores),
                     avgFood: avg(foodScores),
-                    ratingsCount: userRatings.length,
+                    ratingsCount: received.length,
                 },
             ];
         })
@@ -278,10 +289,10 @@ export const computeWrapped = (input: {
             ? scores.findIndex((score) => score.userId === ownScore.userId) + 1
             : null;
 
-    const allRaters = combinedRaterStats(ratings, users);
+    const allRaters = receivedRaterStats(pastDinners, ratings, users);
     const combinedRaters = isAdmin
         ? allRaters
-        : allRaters.filter((rater) => rater.name === currentUser.name);
+        : allRaters.filter((rater) => rater.userId === currentUser.id);
 
     const base: Omit<WrappedStats, 'funFacts'> = {
         isPersonal: !isAdmin,

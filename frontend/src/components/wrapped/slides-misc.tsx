@@ -197,7 +197,8 @@ const splitNote = (rater: CombinedRaterStat): string => {
     return ` (${parts.join(' + ')}/10)`;
 };
 
-// Top 5 ranked by combined average of film + food scores given.
+// Top 5 ranked by combined average of RECEIVED ratings (film + food) on
+// The dinners each person hosted.
 export const CombinedRatersSlide = ({ stats }: SlideProps) => {
     const shown = stats.combinedRaters.slice(0, 5);
 
@@ -209,8 +210,8 @@ export const CombinedRatersSlide = ({ stats }: SlideProps) => {
             />
             <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
                 {stats.isPersonal
-                    ? 'Ditt kombinerte snitt'
-                    : 'Top 5 — kombinert snitt på det du har ratet'}
+                    ? 'Ditt kombinerte snitt som vert'
+                    : 'Top 5 — best mottatte middager (kombinert snitt)'}
             </p>
             <ul className="mt-6 w-full max-w-xl space-y-3">
                 {shown.map((rater, index) => (
@@ -232,8 +233,8 @@ export const CombinedRatersSlide = ({ stats }: SlideProps) => {
                             <div className="text-xs text-white/60">
                                 {String(rater.ratingsCount)}{' '}
                                 {rater.ratingsCount === 1
-                                    ? 'rating'
-                                    : 'ratings'}
+                                    ? 'mottatt rating'
+                                    : 'mottatte ratings'}
                                 {splitNote(rater)}
                             </div>
                         </div>
@@ -253,8 +254,8 @@ export const CombinedRatersSlide = ({ stats }: SlideProps) => {
                 className="wrapped-reveal mt-6 text-sm text-white/60"
                 style={{ animationDelay: '1400ms' }}
             >
-                Sortert på kombinert snitt — parentesen viser film- og mat-snitt
-                hver for seg
+                Sortert på kombinert snitt av mottatte ratings — parentesen
+                viser film- og mat-snitt hver for seg
             </p>
         </SlideShell>
     );
