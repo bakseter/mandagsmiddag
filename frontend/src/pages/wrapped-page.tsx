@@ -148,7 +148,7 @@ const WrappedPage = () => {
 
     if (isLoading || !stats || !currentUser) {
         return (
-            <div className="flex h-[calc(100dvh-8.5rem)] items-center justify-center bg-stone-950 text-zinc-50">
+            <div className="flex h-[calc(100dvh_-_8.5rem)] items-center justify-center bg-stone-950 text-zinc-50">
                 <div className="text-center">
                     <Sparkles
                         size={40}
@@ -163,7 +163,7 @@ const WrappedPage = () => {
     // Fixed-height column that exactly fills the viewport below the layout
     // Header + main padding (4rem + 3rem). The slide canvas fills the rest.
     return (
-        <div className="relative mx-auto flex h-[calc(100dvh-7rem)] max-w-6xl flex-col">
+        <div className="relative mx-auto flex h-[calc(100dvh_-_7rem)] max-w-6xl flex-col">
             {/* Key forces remount so slide animations replay on every change */}
             <div key={slideIndex} className="min-h-0 flex-1">
                 {slides[slideIndex]}
