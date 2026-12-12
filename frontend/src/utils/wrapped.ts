@@ -6,10 +6,6 @@ import type { Rating } from '@/api/rating';
 import type { Score } from '@/api/score';
 import type { User } from '@/api/user';
 import { buildFunFacts } from '@/utils/wrapped-facts';
-import {
-    attendanceStreak,
-    groupConsecutiveWeeks,
-} from '@/utils/wrapped-streaks';
 
 export interface DishStat {
     dinner: Dinner;
@@ -27,6 +23,15 @@ export interface FilmStat {
     dinnerDate: string;
 }
 
+export interface CombinedRaterStat {
+    name: string;
+    // Pooled average of all film and food scores the person has given.
+    avgCombined: number;
+    avgFilm: number | null;
+    avgFood: number | null;
+    ratingsCount: number;
+}
+
 export interface WrappedStats {
     // Scope
     isPersonal: boolean;
@@ -35,8 +40,6 @@ export interface WrappedStats {
     // Headline numbers
     dinnersCount: number;
     ratingsCount: number;
-    filmsWatched: number;
-    foodsEaten: number;
     totalPoints: number;
 
     // Standings (group wrapped only)
@@ -51,22 +54,17 @@ export interface WrappedStats {
     topFilms: FilmStat[];
     bottomFilms: FilmStat[];
 
+    // Everyone ranked by their combined average rating (film + food pooled),
+    // Best first. The slide shows the top 5 (group) or just yourself.
+    combinedRaters: CombinedRaterStat[];
+
     // Spotify-style fun facts
     funFacts: string[];
-
-    // Host stats
-    hostedCount: number;
-    mostCommonHost: { name: string; count: number } | null;
 
     // Penalties
     penaltyTotal: number;
     penaltyCount: number;
     biggestPenalty: Penalty | null;
-
-    // Streaks
-    longestAttendanceStreak: number;
-    perfectAttendance: boolean;
-    groupConsecutiveWeeks: number;
 
     // Rating habits
     avgFilmScoreGiven: number | null;
@@ -165,27 +163,40 @@ const filmStats = (dinners: Dinner[], ratings: Rating[]): FilmStat[] => {
     }));
 };
 
-const hostCounts = (
-    dinners: Dinner[],
+// Everyone ranked by the pooled average of all scores they have given
+// (Film and food scores combined), best first. Dummy users excluded.
+const combinedRaterStats = (
+    ratings: Rating[],
     users: User[]
-): { name: string; count: number } | null => {
-    const counts = new Map<string, number>();
+): CombinedRaterStat[] =>
+    users
+        .filter((user) => !user.email.endsWith('@example.com'))
+        .flatMap((user) => {
+            const userRatings = ratings.filter(
+                (rating) => rating.userId === user.id
+            );
 
-    for (const dinner of dinners) {
-        const name = nameOf(users, dinner.hostUserId);
-        counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
+            if (userRatings.length === 0) {
+                return [];
+            }
 
-    if (counts.size === 0) {
-        return null;
-    }
+            const filmScores = userRatings.map((rating) => rating.filmScore);
+            const foodScores = userRatings
+                .map((rating) => rating.dinnerScore)
+                .filter((score): score is number => score !== null);
+            const allScores = [...filmScores, ...foodScores];
 
-    const [name, count] = [...counts.entries()].reduce((best, entry) =>
-        entry[1] > best[1] ? entry : best
-    );
-
-    return { name, count };
-};
+            return [
+                {
+                    name: user.name,
+                    avgCombined: avg(allScores) ?? 0,
+                    avgFilm: avg(filmScores),
+                    avgFood: avg(foodScores),
+                    ratingsCount: userRatings.length,
+                },
+            ];
+        })
+        .toSorted((first, second) => second.avgCombined - first.avgCombined);
 
 const raterPersonalities = (
     ratings: Rating[],
@@ -243,17 +254,10 @@ export const computeWrapped = (input: {
     const myRatings = ratings.filter(
         (rating) => rating.userId === currentUser.id
     );
-    const myDinners = pastDinners.filter((dinner) =>
-        (dinner.participantIds ?? []).includes(currentUser.id)
-    );
 
-    // Scope: the group view counts everything, the personal view only the
-    // Current user's own activity.
+    // Scope: the group view counts all ratings, the personal view only the
+    // Current user's own. "Dinners held" is a group-level fact in both.
     const scopeRatings = isAdmin ? ratings : myRatings;
-    const scopeDinners = isAdmin ? pastDinners : myDinners;
-    const scopeHosted = isAdmin
-        ? pastDinners
-        : pastDinners.filter((dinner) => dinner.hostUserId === currentUser.id);
 
     const dishes = dishStats(pastDinners, ratings, users);
     const films = filmStats(pastDinners, ratings);
@@ -274,13 +278,16 @@ export const computeWrapped = (input: {
             ? scores.findIndex((score) => score.userId === ownScore.userId) + 1
             : null;
 
+    const allRaters = combinedRaterStats(ratings, users);
+    const combinedRaters = isAdmin
+        ? allRaters
+        : allRaters.filter((rater) => rater.name === currentUser.name);
+
     const base: Omit<WrappedStats, 'funFacts'> = {
         isPersonal: !isAdmin,
         userName: currentUser.name,
-        dinnersCount: scopeDinners.length,
+        dinnersCount: pastDinners.length,
         ratingsCount: scopeRatings.length,
-        filmsWatched: scopeRatings.length,
-        foodsEaten: foodScoresGiven.length,
         totalPoints: ownScore?.totalPoints ?? 0,
         leader: scores.at(0) ?? null,
         ownRank,
@@ -289,8 +296,7 @@ export const computeWrapped = (input: {
         bottomDishes: rank(dishes, (dish) => dish.avgFood, 5, false),
         topFilms: rank(films, (film) => film.avgScore, 5, true),
         bottomFilms: rank(films, (film) => film.avgScore, 5, false),
-        hostedCount: scopeHosted.length,
-        mostCommonHost: hostCounts(pastDinners, users),
+        combinedRaters,
         penaltyTotal: myPenalties.reduce(
             (sum, penalty) => sum + penalty.points,
             0
@@ -299,12 +305,6 @@ export const computeWrapped = (input: {
         biggestPenalty: maxBy(myPenalties, (penalty) =>
             Math.abs(penalty.points)
         ),
-        longestAttendanceStreak: attendanceStreak(pastDinners, currentUser.id),
-        perfectAttendance:
-            !isAdmin &&
-            pastDinners.length > 0 &&
-            myDinners.length === pastDinners.length,
-        groupConsecutiveWeeks: groupConsecutiveWeeks(pastDinners),
         avgFilmScoreGiven: avg(filmScoresGiven),
         avgFoodScoreGiven: avg(foodScoresGiven),
         harshestRater: personalities.harshest,
@@ -317,7 +317,6 @@ export const computeWrapped = (input: {
             stats: base,
             isAdmin,
             userName: currentUser.name,
-            myDinnersCount: myDinners.length,
             pastDinnersCount: pastDinners.length,
         }),
     };

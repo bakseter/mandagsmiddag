@@ -7,10 +7,7 @@ import { useGetRatingsQuery } from '@/api/rating';
 import { useGetScoreForUserQuery, useGetScoresQuery } from '@/api/score';
 import { useGetCurrentUserQuery, useGetUsersQuery } from '@/api/user';
 import { ProgressDots, SLIDE_MS } from '@/components/wrapped/slide-shell';
-import {
-    PointsChartSlide,
-    ScoreTrendSlide,
-} from '@/components/wrapped/slides-charts';
+import { ScoreTrendSlide } from '@/components/wrapped/slides-charts';
 import {
     BottomDishesSlide,
     BottomFilmsSlide,
@@ -18,6 +15,7 @@ import {
     TopFilmsSlide,
 } from '@/components/wrapped/slides-dinner';
 import {
+    CombinedRatersSlide,
     CountSlide,
     FunFactsSlide,
     IntroSlide,
@@ -25,13 +23,9 @@ import {
     PersonalitySlide,
     PointsSlide,
     RaterSlide,
-    StreakSlide,
 } from '@/components/wrapped/slides-misc';
 import { computeWrapped } from '@/utils/wrapped';
-import {
-    computePointsTimeline,
-    computeScoreTrend,
-} from '@/utils/wrapped-charts';
+import { computeScoreTrend } from '@/utils/wrapped-charts';
 
 const WrappedPage = () => {
     const { data: currentUser } = useGetCurrentUserQuery();
@@ -88,28 +82,19 @@ const WrappedPage = () => {
             return [];
         }
 
-        const pointsSeries = computePointsTimeline({
-            dinners,
-            ratings,
-            penalties,
-            users,
-            isAdmin,
-            currentUserId: currentUser.id,
-        });
         const scoreTrend = computeScoreTrend({ dinners, ratings });
 
         const base = [
             <IntroSlide key="intro" stats={stats} />,
             <CountSlide key="count" stats={stats} />,
             <PointsSlide key="points" stats={stats} />,
-            <PointsChartSlide key="points-chart" series={pointsSeries} />,
             <TopDishesSlide key="top-dishes" stats={stats} />,
             <BottomDishesSlide key="bottom-dishes" stats={stats} />,
             <TopFilmsSlide key="top-films" stats={stats} />,
             <BottomFilmsSlide key="bottom-films" stats={stats} />,
             <ScoreTrendSlide key="score-trend" trend={scoreTrend} />,
+            <CombinedRatersSlide key="combined-raters" stats={stats} />,
             <FunFactsSlide key="facts" stats={stats} />,
-            <StreakSlide key="streak" stats={stats} />,
             <PersonalitySlide key="personality" stats={stats} />,
         ];
 
@@ -117,7 +102,7 @@ const WrappedPage = () => {
         base.push(<OutroSlide key="outro" stats={stats} />);
 
         return base;
-    }, [stats, currentUser, dinners, ratings, penalties, users, isAdmin]);
+    }, [stats, currentUser, dinners, ratings]);
 
     const next = useCallback(() => {
         setSlideIndex((index) => (index + 1 >= slides.length ? 0 : index + 1));

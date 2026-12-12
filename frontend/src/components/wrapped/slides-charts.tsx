@@ -1,7 +1,7 @@
-import { ChartLine, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 
 import { SlideShell } from '@/components/wrapped/slide-shell';
-import type { PointsSeries, TrendPoint } from '@/utils/wrapped-charts';
+import type { TrendPoint } from '@/utils/wrapped-charts';
 
 const WIDTH = 640;
 const HEIGHT = 300;
@@ -213,52 +213,6 @@ const SvgChart = ({ lines, max, xLabels }: ChartProps) => {
             </svg>
             <ChartLegend lines={lines} />
         </>
-    );
-};
-
-export const PointsChartSlide = ({ series }: { series: PointsSeries[] }) => {
-    const allPoints = series.flatMap((line) => line.points);
-    const max = Math.max(5, ...allPoints.map((point) => point.total));
-    const xLabels = series[0]?.points.map((point) => point.label) ?? [];
-
-    const lines: LineSpec[] = series.map((item, index) => ({
-        name: item.name,
-        color: item.color,
-        highlight: item.isCurrentUser,
-        values: item.points.map((point) => point.total),
-        baseDelay: 200 + index * 250,
-    }));
-
-    return (
-        <SlideShell gradient="from-indigo-950 via-violet-900 to-purple-800">
-            <ChartLine
-                size={44}
-                className="wrapped-pop mx-auto mb-6 text-violet-300"
-            />
-            <p className="wrapped-reveal text-xs uppercase tracking-[0.3em] text-white/60">
-                Poeng over tid
-            </p>
-            {lines.length > 0 ? (
-                <div
-                    className="wrapped-reveal mt-6 w-full"
-                    style={{ animationDelay: '150ms' }}
-                >
-                    <SvgChart lines={lines} max={max} xLabels={xLabels} />
-                </div>
-            ) : (
-                <p className="wrapped-reveal mt-6 text-white/70">
-                    Ingen middager enda — grafen kommer når sesongen starter!
-                </p>
-            )}
-            <p
-                className="wrapped-reveal mt-4 text-sm text-white/60"
-                style={{ animationDelay: '2200ms' }}
-            >
-                <TrendingUp size={14} className="mr-1 inline" />
-                Hver middag gir 1 filmpoeng + 1 matpoeng (verter får matpoenget
-                automatisk)
-            </p>
-        </SlideShell>
     );
 };
 

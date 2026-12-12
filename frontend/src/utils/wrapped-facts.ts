@@ -4,7 +4,6 @@ interface FactInput {
     stats: Omit<WrappedStats, 'funFacts'>;
     isAdmin: boolean;
     userName: string;
-    myDinnersCount: number;
     pastDinnersCount: number;
 }
 
@@ -13,25 +12,16 @@ interface FactCandidate {
     text: string;
 }
 
-const plural = (count: number, singular: string, pluralForm: string): string =>
-    count === 1 ? singular : pluralForm;
-
 const buildCandidates = (input: FactInput): FactCandidate[] => {
-    const { stats, isAdmin, userName, myDinnersCount, pastDinnersCount } =
-        input;
+    const { stats, isAdmin, userName, pastDinnersCount } = input;
     const name = isAdmin ? userName : 'Du';
-
-    const pct =
-        myDinnersCount > 0 && pastDinnersCount > 0
-            ? Math.round((myDinnersCount / pastDinnersCount) * 100)
-            : 0;
 
     const {
         topDishes,
         bottomDishes,
         topFilms,
         bottomFilms,
-        mostCommonHost: commonHost,
+        combinedRaters,
         kindestRater: kindest,
         harshestRater: harshest,
     } = stats;
@@ -40,6 +30,7 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
     const worstDish = bottomDishes.at(0) ?? null;
     const bestFilm = topFilms.at(0) ?? null;
     const worstFilm = bottomFilms.at(0) ?? null;
+    const bestRater = combinedRaters.at(0) ?? null;
 
     const facts: FactCandidate[] = [
         {
@@ -47,24 +38,10 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
             text: `${String(pastDinnersCount)} middager har blitt arrangert så langt`,
         },
         {
-            when: !isAdmin && myDinnersCount > 0 && pastDinnersCount > 0,
-            text: `${name} møtte opp på ${String(myDinnersCount)} av ${String(pastDinnersCount)} middager (${String(pct)}%)`,
-        },
-        {
-            when: isAdmin,
-            text: `Totalt ${String(stats.ratingsCount)} ratings og ${String(stats.filmsWatched)} filmer sett av gjengen`,
-        },
-        {
-            when: !isAdmin && stats.perfectAttendance && pastDinnersCount > 0,
-            text: '🏆 100% oppmøte — aldri sviktet en middag!',
-        },
-        {
-            when: !isAdmin && stats.longestAttendanceStreak >= 3,
-            text: `🔥 ${String(stats.longestAttendanceStreak)} middager på rad — en ekte streak!`,
-        },
-        {
-            when: stats.hostedCount > 0,
-            text: `${name} har vært vert ${String(stats.hostedCount)} ${plural(stats.hostedCount, 'gang', 'ganger')}`,
+            when: stats.ratingsCount > 0,
+            text: isAdmin
+                ? `Totalt ${String(stats.ratingsCount)} middager og filmer har blitt ratet av gjengen`
+                : `${name} har ratet ${String(stats.ratingsCount)} middager og filmer`,
         },
         {
             when: bestFilm !== null,
@@ -73,6 +50,12 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
         {
             when: bestDish !== null,
             text: `🍽️ Beste retten var «${bestDish?.dish ?? ''}» hos ${bestDish?.hostName ?? ''} — ${String(bestDish?.avgFood ?? 0)}/10 på maten`,
+        },
+        {
+            when: bestRater !== null,
+            text: isAdmin
+                ? `🌟 ${bestRater?.name ?? ''} gir høyest kombinert snitt (${String(bestRater?.avgCombined ?? 0)}/10)`
+                : `🌟 Ditt kombinerte snitt er ${String(bestRater?.avgCombined ?? 0)}/10`,
         },
         {
             when: stats.avgFilmScoreGiven !== null,
@@ -91,10 +74,6 @@ const buildCandidates = (input: FactInput): FactCandidate[] => {
         {
             when: isAdmin && stats.penaltyCount > 0,
             text: `⚖️ ${String(stats.penaltyCount)} bonus/trekk utdelt totalt (${String(stats.penaltyTotal)} poeng i snitt per tildeling)`,
-        },
-        {
-            when: commonHost !== null,
-            text: `👑 ${commonHost?.name ?? ''} er den hyppigste verten (${String(commonHost?.count ?? 0)} ${plural(commonHost?.count ?? 0, 'middag', 'middager')})`,
         },
         {
             when:
