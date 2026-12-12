@@ -116,17 +116,16 @@ const WrappedPage = () => {
 
     useEffect(() => {
         if (paused || slides.length === 0) {
-            // Nothing to schedule
-        } else {
-            const timer = setTimeout(next, SLIDE_MS);
-
             return () => {
-                clearTimeout(timer);
+                // Nothing to clean up
             };
         }
 
-        // eslint-disable-next-line no-undefined
-        return undefined;
+        const timer = setTimeout(next, SLIDE_MS);
+
+        return () => {
+            clearTimeout(timer);
+        };
     }, [next, paused, slideIndex, slides.length]);
 
     useEffect(() => {
