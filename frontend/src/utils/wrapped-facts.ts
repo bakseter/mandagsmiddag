@@ -35,15 +35,15 @@ export const buildFunFacts = (input: FactInput): string[] => {
         );
     }
 
-    if (isAdmin && stats.penaltyCount > 0) {
+    if (isAdmin && penalties.length > 0) {
+        const totalPenaltyPoints = penalties.reduce(
+            (sum, penalty) => sum + penalty.points,
+            0
+        );
         const avgPenalty =
-            Math.round(
-                (penalties.reduce((sum, penalty) => sum + penalty.points, 0) /
-                    stats.penaltyCount) *
-                    10
-            ) / 10;
+            Math.round((totalPenaltyPoints / penalties.length) * 10) / 10;
         facts.push(
-            `⚖️ ${String(stats.penaltyCount)} bonus/trekk utdelt — i snitt ${String(avgPenalty)} poeng per tildeling`
+            `⚖️ ${String(penalties.length)} bonus/trekk utdelt — i snitt ${String(avgPenalty)} poeng per tildeling`
         );
     }
 
