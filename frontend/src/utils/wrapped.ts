@@ -9,7 +9,8 @@ import { buildFunFacts } from '@/utils/wrapped-facts';
 import type { WrappedFact } from '@/utils/wrapped-insights';
 import {
     raterPersonalities,
-    slowestRaterStats,
+    type ReceivedRaterStat,
+    slowestRatersWithFallback,
     type SlowRaterStat,
 } from '@/utils/wrapped-raters';
 
@@ -31,16 +32,7 @@ export interface FilmStat {
     dinnerDate: string;
 }
 
-export interface CombinedRaterStat {
-    userId: number;
-    name: string;
-    // Pooled average of all film and food scores the person has RECEIVED
-    // (ratings on the dinners they hosted).
-    avgCombined: number;
-    avgFilm: number | null;
-    avgFood: number | null;
-    ratingsCount: number;
-}
+export type CombinedRaterStat = ReceivedRaterStat;
 
 export interface WrappedStats {
     // Scope
@@ -284,10 +276,17 @@ export const computeWrapped = (input: {
         ? allRaters
         : allRaters.filter((rater) => rater.userId === currentUser.id);
 
-    const allSlowest = slowestRaterStats(pastDinners, pastRatings, users);
+    // Slowest raters need timestamps; fall back to received-ratings ranking
+    // When no rating has one, so the slide never shows empty with real data.
+    const slowestSource = slowestRatersWithFallback(
+        pastDinners,
+        pastRatings,
+        users,
+        allRaters
+    );
     const slowestRaters = isAdmin
-        ? allSlowest
-        : allSlowest.filter((rater) => rater.userId === currentUser.id);
+        ? slowestSource
+        : slowestSource.filter((rater) => rater.userId === currentUser.id);
 
     const base: Omit<WrappedStats, 'funFacts'> = {
         isPersonal: !isAdmin,

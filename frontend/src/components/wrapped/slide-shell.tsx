@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo } from 'react';
 
 // Slides never autoscroll — the user clicks/keys to proceed.
+// The canvas is sized for TV/presentation viewing: big type, bold shapes.
 
 export interface SlideTheme {
     // Background color of the canvas.
@@ -11,35 +12,125 @@ export interface SlideTheme {
     dark: boolean;
 }
 
+// Four different background compositions so slides don't all look the same.
+// Each is a mix of solid blocks, outlines, stripes and circles.
+const BackgroundShapes = ({
+    theme,
+    variant,
+}: {
+    theme: SlideTheme;
+    variant: number;
+}) => {
+    const { accent } = theme;
+    const fg = theme.dark ? '#ffffff' : '#000000';
+
+    if (variant % 4 === 1) {
+        return (
+            <>
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full"
+                    style={{ backgroundColor: accent, opacity: 0.85 }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute -bottom-40 -left-24 h-[28rem] w-[28rem] -rotate-12 border-[36px]"
+                    style={{ borderColor: fg, opacity: 0.12 }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute top-10 left-10 h-24 w-24 rotate-45"
+                    style={{ backgroundColor: accent, opacity: 0.5 }}
+                />
+            </>
+        );
+    }
+
+    if (variant % 4 === 2) {
+        return (
+            <>
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute top-0 left-0 h-full w-40 md:w-56"
+                    style={{ backgroundColor: accent }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full border-[32px]"
+                    style={{ borderColor: accent, opacity: 0.4 }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute top-8 right-8 h-16 w-16"
+                    style={{ backgroundColor: fg, opacity: 0.15 }}
+                />
+            </>
+        );
+    }
+
+    if (variant % 4 === 3) {
+        return (
+            <>
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rotate-45"
+                    style={{ backgroundColor: accent, opacity: 0.9 }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute right-0 bottom-0 h-64 w-2/3"
+                    style={{
+                        backgroundColor: fg,
+                        opacity: 0.07,
+                        clipPath: 'polygon(100% 0, 100% 100%, 0 100%)',
+                    }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute bottom-10 left-10 h-20 w-20 rounded-full border-8"
+                    style={{ borderColor: accent, opacity: 0.6 }}
+                />
+            </>
+        );
+    }
+
+    return (
+        <>
+            <div
+                aria-hidden
+                className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rotate-12"
+                style={{ backgroundColor: accent, opacity: 0.9 }}
+            />
+            <div
+                aria-hidden
+                className="pointer-events-none absolute -right-20 -bottom-28 h-96 w-96 rotate-45 border-[28px]"
+                style={{ borderColor: accent, opacity: 0.35 }}
+            />
+            <div
+                aria-hidden
+                className="pointer-events-none absolute top-0 left-1/2 h-full w-24 -translate-x-1/2 opacity-[0.06]"
+                style={{ backgroundColor: fg }}
+            />
+        </>
+    );
+};
+
 export const SlideShell = ({
     children,
     theme,
+    variant = 0,
 }: {
     children: ReactNode;
     theme: SlideTheme;
+    variant?: number;
 }) => (
     <div
-        className={`relative flex min-h-[78vh] w-full flex-col items-center justify-center overflow-hidden p-8 text-center md:min-h-[82vh] md:p-14 ${
+        className={`relative flex min-h-[80vh] w-full flex-col items-center justify-center overflow-hidden p-10 text-center md:min-h-[85vh] md:p-16 ${
             theme.dark ? 'text-zinc-50' : 'text-zinc-900'
         }`}
         style={{ backgroundColor: theme.bg }}
     >
-        {/* Bold background shapes — one solid block, one outline, one accent bar */}
-        <div
-            aria-hidden
-            className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rotate-12"
-            style={{ backgroundColor: theme.accent, opacity: 0.9 }}
-        />
-        <div
-            aria-hidden
-            className="pointer-events-none absolute -right-20 -bottom-28 h-96 w-96 rotate-45 border-[28px]"
-            style={{ borderColor: theme.accent, opacity: 0.35 }}
-        />
-        <div
-            aria-hidden
-            className="pointer-events-none absolute top-0 left-1/2 h-full w-24 -translate-x-1/2 opacity-[0.06]"
-            style={{ backgroundColor: theme.dark ? '#ffffff' : '#000000' }}
-        />
+        <BackgroundShapes theme={theme} variant={variant} />
         <div className="relative z-10 flex w-full flex-col items-center">
             {children}
         </div>
@@ -62,12 +153,12 @@ export const BigNumber = ({
         style={{ animationDelay: `${String(animationDelay)}ms` }}
     >
         <div
-            className="text-8xl font-black tracking-tighter md:text-9xl"
+            className="text-9xl font-black tracking-tighter md:text-[11rem]"
             style={{ color: accent }}
         >
             {String(value)}
         </div>
-        <div className="mt-3 text-xs font-bold uppercase tracking-[0.35em] opacity-60">
+        <div className="mt-4 text-sm font-bold uppercase tracking-[0.35em] opacity-60 md:text-base">
             {label}
         </div>
     </div>
@@ -77,21 +168,32 @@ export const BigNumber = ({
 export const OutlineText = ({
     children,
     animationDelay = 0,
+    size = 'lg',
 }: {
     children: ReactNode;
     animationDelay?: number;
-}) => (
-    <span
-        className="wrapped-reveal inline-block text-5xl font-black tracking-tighter uppercase md:text-7xl"
-        style={{
-            animationDelay: `${String(animationDelay)}ms`,
-            WebkitTextStroke: '2px currentColor',
-            color: 'transparent',
-        }}
-    >
-        {children}
-    </span>
-);
+    size?: 'md' | 'lg' | 'xl';
+}) => {
+    const sizes = {
+        md: 'text-5xl md:text-7xl',
+        lg: 'text-6xl md:text-8xl',
+        xl: 'text-7xl md:text-9xl',
+    };
+    const sizeClass = sizes[size];
+
+    return (
+        <span
+            className={`wrapped-reveal inline-block font-black uppercase tracking-tighter ${sizeClass}`}
+            style={{
+                animationDelay: `${String(animationDelay)}ms`,
+                WebkitTextStroke: '2.5px currentColor',
+                color: 'transparent',
+            }}
+        >
+            {children}
+        </span>
+    );
+};
 
 const confettiColors = [
     '#a855f7',
@@ -157,20 +259,20 @@ export const ProgressDots = ({
     total: number;
     current: number;
 }) => (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-2">
         {Array.from({ length: total }, (unused, index) => {
-            let className = 'w-3 bg-zinc-300';
+            let className = 'w-4 bg-zinc-300';
 
             if (index === current) {
-                className = 'w-8 bg-zinc-900';
+                className = 'w-10 bg-zinc-900';
             } else if (index < current) {
-                className = 'w-3 bg-zinc-500';
+                className = 'w-4 bg-zinc-500';
             }
 
             return (
                 <div
                     key={index}
-                    className={`h-1.5 transition-all duration-500 ${className}`}
+                    className={`h-2 transition-all duration-500 ${className}`}
                 />
             );
         })}

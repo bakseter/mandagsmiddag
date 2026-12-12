@@ -148,7 +148,7 @@ const WrappedPage = () => {
 
     if (isLoading || !stats || !currentUser) {
         return (
-            <div className="flex min-h-[78vh] items-center justify-center bg-stone-950 text-zinc-50">
+            <div className="flex min-h-[80vh] items-center justify-center bg-stone-950 text-zinc-50">
                 <div className="text-center">
                     <Sparkles
                         size={40}

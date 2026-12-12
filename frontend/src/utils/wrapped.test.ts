@@ -254,15 +254,45 @@ describe('computeWrapped — admin (group) scope', () => {
         expect(stats.slowestRaters[0]).toMatchObject({
             avgDaysLate: 30,
             ratingsCount: 1,
+            timed: true,
         });
         expect(stats.slowestRaters[1]).toMatchObject({
             avgDaysLate: 1,
             ratingsCount: 1,
+            timed: true,
         });
         // Alice has no timestamped ratings -> excluded.
         expect(
             stats.slowestRaters.some((rater) => rater.name === 'Alice')
         ).toBe(false);
+    });
+
+    it('falls back to received-ratings ranking (timed: false) when no rating has a timestamp', () => {
+        const fixture = buildFixture();
+        // No createdAt anywhere — the slide must still show real data.
+        const ratings: Rating[] = [
+            makeRating(1, 2, 1, 8, 9),
+            makeRating(2, 3, 1, 10, 7),
+            makeRating(3, 2, 2, 6, 8),
+        ];
+        const stats = computeWrapped({
+            currentUser: fixture.users[0]!,
+            isAdmin: true,
+            dinners: fixture.dinners,
+            ratings,
+            penalties: [],
+            users: fixture.users,
+            scores: [],
+            ownScore: null,
+        });
+        expect(stats.slowestRaters.length).toBeGreaterThan(0);
+        // Fallback ranks by received ratings: Alice hosted dinner 1, which
+        // Got two ratings (avg (8+9+10+7)/4 = 8.5) — she tops the list.
+        expect(stats.slowestRaters[0]).toMatchObject({
+            name: 'Alice',
+            timed: false,
+        });
+        expect(stats.slowestRaters.every((rater) => !rater.timed)).toBe(true);
     });
 
     it('scopes slowest raters to the current user in personal mode', () => {
@@ -285,6 +315,7 @@ describe('computeWrapped — admin (group) scope', () => {
         expect(stats.slowestRaters).toHaveLength(1);
         expect(stats.slowestRaters[0]?.name).toBe('Bob');
         expect(stats.slowestRaters[0]?.avgDaysLate).toBe(5);
+        expect(stats.slowestRaters[0]?.timed).toBe(true);
     });
 });
 

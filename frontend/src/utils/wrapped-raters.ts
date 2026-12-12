@@ -29,8 +29,12 @@ export interface SlowRaterStat {
     userId: number;
     name: string;
     // Average number of days between the dinner and the rating being sent.
+    // Only meaningful when timed is true.
     avgDaysLate: number;
     ratingsCount: number;
+    // False when the ratings have no timestamps (fallback ranking) — the
+    // Slide then shows "uten tidsstempel" instead of an average.
+    timed: boolean;
 }
 
 // Ranked by how long each person on average waits before rating a dinner
@@ -75,10 +79,45 @@ export const slowestRaterStats = (
                     name: user.name,
                     avgDaysLate: avg(delays) ?? 0,
                     ratingsCount: delays.length,
+                    timed: true,
                 },
             ];
         })
         .toSorted((first, second) => second.avgDaysLate - first.avgDaysLate);
+};
+
+export interface ReceivedRaterStat {
+    userId: number;
+    name: string;
+    avgCombined: number;
+    avgFilm: number | null;
+    avgFood: number | null;
+    ratingsCount: number;
+}
+
+// Slowest raters need timestamps; when none of the ratings have one (old
+// Data), fall back to everyone who has received ratings so the slide never
+// Shows an empty state while real data exists. The fallback entries are
+// Marked timed: false.
+export const slowestRatersWithFallback = (
+    dinners: Dinner[],
+    ratings: Rating[],
+    users: User[],
+    received: ReceivedRaterStat[]
+): SlowRaterStat[] => {
+    const timed = slowestRaterStats(dinners, ratings, users);
+
+    if (timed.length > 0) {
+        return timed;
+    }
+
+    return received.map((rater) => ({
+        userId: rater.userId,
+        name: rater.name,
+        avgDaysLate: 0,
+        ratingsCount: rater.ratingsCount,
+        timed: false,
+    }));
 };
 
 const filmAvgsByUser = (
