@@ -156,7 +156,7 @@ export const BigNumber = ({
             className="font-black tracking-tighter"
             style={{
                 color: accent,
-                fontSize: 'clamp(4rem, 20cqmin, 13rem)',
+                fontSize: 'clamp(4rem, 18cqmin, 13rem)',
             }}
         >
             {String(value)}

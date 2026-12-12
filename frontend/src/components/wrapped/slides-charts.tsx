@@ -168,7 +168,7 @@ const pickXLabels = (count: number, labels: string[]) => {
 };
 
 const ChartLegend = ({ lines }: { lines: LineSpec[] }) => (
-    <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+    <div className="mt-[1.5cqmin] flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
         {lines.map((line) => (
             <span
                 key={line.name}
@@ -244,20 +244,20 @@ export const ScoreTrendSlide = ({ trend }: { trend: TrendPoint[] }) => {
         >
             <TrendingUp
                 size={64}
-                className="wrapped-pop mx-auto mb-8 text-cyan-400"
+                className="wrapped-pop mx-auto mb-[1.5cqmin] text-cyan-400"
             />
             <OutlineText animationDelay={150} size="xxl">
                 SMAK OVER TID
             </OutlineText>
             {trend.length > 0 ? (
                 <div
-                    className="wrapped-reveal mt-8 w-full"
+                    className="wrapped-reveal mt-[1.5cqmin] w-full"
                     style={{ animationDelay: '250ms' }}
                 >
                     <SvgChart lines={lines} max={max} xLabels={xLabels} />
                 </div>
             ) : (
-                <p className="wrapped-reveal mt-8 text-xl opacity-70">
+                <p className="wrapped-reveal mt-[1.5cqmin] text-xl opacity-70">
                     Ingen ratings enda.
                 </p>
             )}

@@ -99,12 +99,12 @@ export const CombinedRatersSlide = ({ stats }: SlideProps) => {
         >
             <Star
                 size={64}
-                className="wrapped-pop mx-auto mb-8 fill-amber-400 text-amber-400"
+                className="wrapped-pop mx-auto mb-[1.5cqmin] fill-amber-400 text-amber-400"
             />
             <OutlineText animationDelay={150} size="xxl">
                 {stats.isPersonal ? 'DITT SNITT SOM VERT' : 'TOP 5 SOM VERT'}
             </OutlineText>
-            <ul className="mt-8 w-full max-w-3xl space-y-3 text-left">
+            <ul className="mt-[1.5cqmin] w-full max-w-3xl space-y-[0.75cqmin] text-left">
                 {shown.map((rater, index) => (
                     <RankRow
                         key={rater.name}
@@ -156,12 +156,12 @@ export const SlowestRatersSlide = ({ stats }: SlideProps) => {
         >
             <Snail
                 size={64}
-                className="wrapped-pop mx-auto mb-8 text-rose-600"
+                className="wrapped-pop mx-auto mb-[1.5cqmin] text-rose-600"
             />
             <OutlineText animationDelay={150} size="xxl">
                 {stats.isPersonal ? 'DIN RATING-HASTIGHET' : 'TREIGESTE RATERE'}
             </OutlineText>
-            <ul className="mt-8 w-full max-w-3xl space-y-3 text-left">
+            <ul className="mt-[1.5cqmin] w-full max-w-3xl space-y-[0.75cqmin] text-left">
                 {shown.map((rater: SlowRaterStat, index: number) => (
                     <RankRow
                         key={rater.userId}

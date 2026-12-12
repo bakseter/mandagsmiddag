@@ -129,15 +129,15 @@ const ListSlide = ({
     footer: string;
 }) => (
     <SlideShell theme={theme} variant={variant}>
-        <div className="wrapped-pop mx-auto mb-8" style={{ color: accent }}>
+        <div className="wrapped-pop mx-auto mb-[1.5cqmin]" style={{ color: accent }}>
             {icon}
         </div>
         <OutlineText animationDelay={150} size="xxl">
             {heading}
         </OutlineText>
-        <ul className="mt-8 w-full max-w-3xl space-y-3">{children}</ul>
+        <ul className="mt-[1.5cqmin] w-full max-w-3xl space-y-[0.75cqmin]">{children}</ul>
         <p
-            className="wrapped-reveal mt-8 text-lg opacity-50"
+            className="wrapped-reveal mt-[1.5cqmin] text-lg opacity-50"
             style={{ animationDelay: '1100ms' }}
         >
             {footer}
