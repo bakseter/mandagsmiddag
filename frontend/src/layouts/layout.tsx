@@ -38,6 +38,15 @@ const Layout = () => {
                             <MessageCircle size={18} />
                         </Link>
 
+                        <Link
+                            to="/wrapped"
+                            title="Wrapped"
+                            aria-label="Wrapped"
+                            className={navLinkClass}
+                        >
+                            <Gift size={18} />
+                        </Link>
+
                         {currentUser?.isAdmin && (
                             <>
                                 <Link
@@ -74,15 +83,6 @@ const Layout = () => {
                                     className={navLinkClass}
                                 >
                                     <Trophy size={18} />
-                                </Link>
-
-                                <Link
-                                    to="/wrapped"
-                                    title="Wrapped"
-                                    aria-label="Wrapped"
-                                    className={navLinkClass}
-                                >
-                                    <Gift size={18} />
                                 </Link>
                             </>
                         )}
