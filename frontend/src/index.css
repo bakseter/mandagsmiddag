@@ -79,6 +79,14 @@
     animation: wrapped-confetti-fall linear forwards;
 }
 
+/* Soft shadow behind all slide text so it stays readable on top of the
+   Bold background shapes (works on both dark and light slides). */
+.wrapped-text-shadow {
+    text-shadow:
+        0 1px 2px rgb(0 0 0 / 0.45),
+        0 2px 14px rgb(0 0 0 / 0.3);
+}
+
 /* ---- Wrapped charts ---- */
 
 @keyframes wrapped-draw-line {

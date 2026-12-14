@@ -131,7 +131,7 @@ export const SlideShell = ({
         style={{ backgroundColor: theme.bg, containerType: 'size' }}
     >
         <BackgroundShapes theme={theme} variant={variant} />
-        <div className="relative z-10 flex w-full flex-col items-center">
+        <div className="wrapped-text-shadow relative z-10 flex w-full flex-col items-center">
             {children}
         </div>
     </div>
@@ -267,23 +267,33 @@ export const ProgressDots = ({
 }: {
     total: number;
     current: number;
-}) => (
-    <div className="flex items-center gap-2">
-        {Array.from({ length: total }, (unused, index) => {
-            let className = 'w-4 bg-zinc-300';
+}) => {
+    // With many slides (countdown reveals) the dots must shrink to fit.
+    const compact = total > 24;
+    const gap = compact ? 'gap-1' : 'gap-2';
+    const dot = compact ? 'w-2' : 'w-4';
+    const active = compact ? 'w-6' : 'w-10';
 
-            if (index === current) {
-                className = 'w-10 bg-zinc-900';
-            } else if (index < current) {
-                className = 'w-4 bg-zinc-500';
-            }
+    return (
+        <div
+            className={`flex min-w-0 flex-1 items-center justify-center ${gap}`}
+        >
+            {Array.from({ length: total }, (unused, index) => {
+                let className = `${dot} bg-zinc-300`;
 
-            return (
-                <div
-                    key={index}
-                    className={`h-2 transition-all duration-500 ${className}`}
-                />
-            );
-        })}
-    </div>
-);
+                if (index === current) {
+                    className = `${active} bg-zinc-900`;
+                } else if (index < current) {
+                    className = `${dot} bg-zinc-500`;
+                }
+
+                return (
+                    <div
+                        key={index}
+                        className={`h-2 shrink-0 transition-all duration-500 ${className}`}
+                    />
+                );
+            })}
+        </div>
+    );
+};
