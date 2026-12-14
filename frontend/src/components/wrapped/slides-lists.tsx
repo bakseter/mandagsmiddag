@@ -1,4 +1,4 @@
-import { Snail, Star } from 'lucide-react';
+import { Crown, Snail, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import {
@@ -86,6 +86,39 @@ export const combinedRaterSlides = (stats: WrappedStats): ReactNode[] =>
         emptyText: 'Ingen ratings enda.',
         entries: combinedEntries(stats.combinedRaters, stats.isPersonal),
     });
+
+// Final countdown: top 5 on the points scoreboard, revealed from nr. 5 up to
+// The winner. Group view only (personal view has no scoreboard).
+export const scoreboardSlides = (stats: WrappedStats): ReactNode[] => {
+    const entries: RevealEntry[] = stats.scoreboard.map((score) => ({
+        title: score.name,
+        isSelf: score.userId === stats.currentUserId,
+        subtitle: `${String(score.dinnersAttended)} ${
+            score.dinnersAttended === 1 ? 'middag' : 'middager'
+        } deltatt — film ${String(score.filmPoints)} + mat ${String(
+            score.foodPoints
+        )} + bonus/trekk ${String(score.penaltyPoints)}`,
+        value: (
+            <>
+                {String(score.totalPoints)}{' '}
+                <span className="text-2xl opacity-60">poeng</span>
+            </>
+        ),
+    }));
+
+    return revealSlides({
+        keyPrefix: 'scoreboard',
+        theme: { bg: '#713f12', accent: '#fbbf24', dark: true },
+        variant: 0,
+        icon: <Crown size={64} className="fill-amber-400 text-amber-400" />,
+        heading: 'POENGTOPPEN',
+        accent: '#fbbf24',
+        kickerPrefix: 'Poengplass nr.',
+        footer: 'Totale poeng etter alle middager i år',
+        emptyText: 'Ingen poeng utdelt enda.',
+        entries,
+    });
+};
 
 // Top 5 slowest to rate: average days between the dinner and the rating.
 export const slowestRaterSlides = (stats: WrappedStats): ReactNode[] => {

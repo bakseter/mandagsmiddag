@@ -38,16 +38,19 @@ export interface WrappedStats {
     // Scope
     isPersonal: boolean;
     userName: string;
+    currentUserId: number;
 
     // Headline numbers
     dinnersCount: number;
     ratingsCount: number;
     totalPoints: number;
 
-    // Standings (group wrapped only)
+    // Standings (group wrapped only) — scoreboard is sorted by total points,
+    // Descending (same order as the backend), top 5 for the final countdown.
     leader: Score | null;
     ownRank: number | null;
     ownScore: Score | null;
+    scoreboard: Score[];
 
     // Top / bottom five — dishes ranked by food score only, films by film
     // Score only (a dinner is never judged by a combined movie+food score).
@@ -291,12 +294,14 @@ export const computeWrapped = (input: {
     const base: Omit<WrappedStats, 'funFacts'> = {
         isPersonal: !isAdmin,
         userName: currentUser.name,
+        currentUserId: currentUser.id,
         dinnersCount: pastDinners.length,
         ratingsCount: scopeRatings.length,
         totalPoints: ownScore?.totalPoints ?? 0,
         leader: scores.at(0) ?? null,
         ownRank,
         ownScore,
+        scoreboard: scores.slice(0, 5),
         topDishes: rank(dishes, (dish) => dish.avgFood, 5, true),
         bottomDishes: rank(dishes, (dish) => dish.avgFood, 5, false),
         topFilms: rank(films, (film) => film.avgScore, 5, true),

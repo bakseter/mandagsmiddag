@@ -16,6 +16,7 @@ import {
 } from '@/components/wrapped/slides-dinner';
 import {
     combinedRaterSlides,
+    scoreboardSlides,
     slowestRaterSlides,
 } from '@/components/wrapped/slides-lists';
 import {
@@ -107,6 +108,11 @@ const WrappedPage = () => {
         ];
 
         base.push(<RaterSlide key="raters" stats={stats} />);
+        // Final countdown: top 5 points winners, nr. 5 → nr. 1 (group only).
+        if (!stats.isPersonal) {
+            base.push(...scoreboardSlides(stats));
+        }
+
         base.push(<OutroSlide key="outro" stats={stats} />);
 
         return base;
