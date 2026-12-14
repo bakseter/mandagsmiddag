@@ -38,26 +38,17 @@ const Layout = () => {
                             <MessageCircle size={18} />
                         </Link>
 
-                        <Link
-                            to="/poeng"
-                            title="Poengoversikt"
-                            aria-label="Poengoversikt"
-                            className={navLinkClass}
-                        >
-                            <ChartColumn size={18} />
-                        </Link>
-
-                        <Link
-                            to="/wrapped"
-                            title="Wrapped"
-                            aria-label="Wrapped"
-                            className={navLinkClass}
-                        >
-                            <Gift size={18} />
-                        </Link>
-
                         {currentUser?.isAdmin && (
                             <>
+                                <Link
+                                    to="/poeng"
+                                    title="Poengoversikt"
+                                    aria-label="Poengoversikt"
+                                    className={navLinkClass}
+                                >
+                                    <ChartColumn size={18} />
+                                </Link>
+
                                 <Link
                                     to="/middag/ny"
                                     title="Ny middag"
@@ -83,6 +74,15 @@ const Layout = () => {
                                     className={navLinkClass}
                                 >
                                     <Trophy size={18} />
+                                </Link>
+
+                                <Link
+                                    to="/wrapped"
+                                    title="Wrapped"
+                                    aria-label="Wrapped"
+                                    className={navLinkClass}
+                                >
+                                    <Gift size={18} />
                                 </Link>
                             </>
                         )}
