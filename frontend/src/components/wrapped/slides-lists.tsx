@@ -82,7 +82,7 @@ export const combinedRaterSlides = (stats: WrappedStats): ReactNode[] =>
         heading: stats.isPersonal ? 'DITT SNITT SOM VERT' : 'TOP 5 SOM VERT',
         accent: '#fbbf24',
         kickerPrefix: stats.isPersonal ? 'Du er nr.' : 'Vert nr.',
-        footer: 'Sortert på kombinert snitt av mottatte ratings — parentesen viser film- og mat-snitt hver for seg',
+        footer: 'Sortert på kombinert snitt av mottatte ratings, parentesen viser film- og mat-snitt hver for seg',
         emptyText: 'Ingen ratings enda.',
         entries: combinedEntries(stats.combinedRaters, stats.isPersonal),
     });
@@ -95,7 +95,7 @@ export const scoreboardSlides = (stats: WrappedStats): ReactNode[] => {
         isSelf: score.userId === stats.currentUserId,
         subtitle: `${String(score.dinnersAttended)} ${
             score.dinnersAttended === 1 ? 'middag' : 'middager'
-        } deltatt — film ${String(score.filmPoints)} + mat ${String(
+        } deltatt, film ${String(score.filmPoints)} + mat ${String(
             score.foodPoints
         )} + bonus/trekk ${String(score.penaltyPoints)}`,
         value: (
@@ -134,8 +134,8 @@ export const slowestRaterSlides = (stats: WrappedStats): ReactNode[] => {
         accent: '#e11d48',
         kickerPrefix: stats.isPersonal ? 'Du er nr.' : 'Tregeste rater nr.',
         footer: anyTimed
-            ? 'Gjennomsnittlig antall dager fra middag til rating ble sendt — tregest først'
-            : 'Ingen av ratingene har tidsstempel ennå — rangeringen følger hvem som har ratet mest',
+            ? 'Gjennomsnittlig antall dager fra middag til rating ble sendt, tregest først'
+            : 'Ingen av ratingene har tidsstempel ennå, rangeringen følger hvem som har ratet mest',
         emptyText: 'Ingen har ratet noen middag ennå.',
         entries: slowestEntries(shown, stats.isPersonal),
     });

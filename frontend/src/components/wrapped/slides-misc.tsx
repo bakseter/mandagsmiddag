@@ -58,7 +58,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
         >
             {stats.isPersonal
                 ? `Ditt år med mandagsmiddag, ${stats.userName} 🎬🍽️`
-                : 'Hele gjengens år med mandagsmiddag 🎬🍽️'}
+                : 'Hele gjuttas år med mandagsmiddag 🎬🍽️'}
         </p>
         <p
             className="wrapped-reveal mt-[1.5cqmin] text-sm uppercase tracking-[0.3em] opacity-40"
@@ -98,7 +98,7 @@ export const CountSlide = ({ stats }: SlideProps) => (
         >
             {stats.isPersonal
                 ? 'Så mye har du vært med på i år'
-                : 'Så mye har gjengen vært med på i år'}
+                : 'Så mye har gutta vært med på i år'}
         </p>
     </SlideShell>
 );
@@ -171,7 +171,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
             className="wrapped-pop mx-auto mb-[1.5cqmin] text-emerald-400"
         />
         <OutlineText animationDelay={150} size="xl">
-            {stats.isPersonal ? 'DIN PERSONLIGHET' : 'GJENGENS SNITT'}
+            {stats.isPersonal ? 'DIN PERSONLIGHET' : 'GJUTTAS SNITT'}
         </OutlineText>
         <div className="mt-[1.75cqmin] flex items-center justify-center gap-[5cqmin]">
             {stats.avgFilmScoreGiven !== null && (
@@ -192,7 +192,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                     <div className="mt-4 text-base font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal
                             ? 'ditt filmsnitt'
-                            : 'gjengens filmsnitt'}
+                            : 'gjuttas filmsnitt'}
                     </div>
                 </div>
             )}
@@ -214,7 +214,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                     <div className="mt-4 text-base font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal
                             ? 'ditt matsnitt'
-                            : 'gjengens matsnitt'}
+                            : 'gjuttas matsnitt'}
                     </div>
                 </div>
             )}
@@ -229,7 +229,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
             className="wrapped-pop mx-auto mb-[1.5cqmin] text-indigo-400"
         />
         <OutlineText animationDelay={150} size="xl">
-            GJENGENS RATERE
+            GUTTAS RATERE
         </OutlineText>
         <div className="mt-[1.75cqmin] flex items-center justify-center gap-[6cqmin]">
             {stats.kindestRater && (
@@ -244,7 +244,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                         {stats.kindestRater.name}
                     </div>
                     <div className="mt-2 text-xl text-emerald-400 md:text-2xl">
-                        snillest — {String(stats.kindestRater.avg)}/10
+                        snillest, {String(stats.kindestRater.avg)}/10
                     </div>
                 </div>
             )}
@@ -260,7 +260,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                         {stats.harshestRater.name}
                     </div>
                     <div className="mt-2 text-xl text-rose-400 md:text-2xl">
-                        tøffest — {String(stats.harshestRater.avg)}/10
+                        tøffest, {String(stats.harshestRater.avg)}/10
                     </div>
                 </div>
             )}

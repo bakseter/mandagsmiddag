@@ -25,7 +25,7 @@ const scoreValue = (score: number): ReactNode => (
 const dishEntries = (dishes: DishStat[]): RevealEntry[] =>
     dishes.map((dish) => ({
         title: dish.dish,
-        subtitle: `Hos ${dish.hostName} — ${formatDate(dish.dinner.date)}`,
+        subtitle: `Hos ${dish.hostName}, ${formatDate(dish.dinner.date)}`,
         value: scoreValue(dish.avgFood),
     }));
 
@@ -34,7 +34,7 @@ const filmEntries = (films: FilmStat[]): RevealEntry[] =>
         title: film.title,
         subtitle: `${String(film.ratingsCount)} ${
             film.ratingsCount === 1 ? 'rating' : 'ratings'
-        } — så ${formatDate(film.dinnerDate)}`,
+        }, så ${formatDate(film.dinnerDate)}`,
         value: scoreValue(film.avgScore),
     }));
 
@@ -47,7 +47,6 @@ export const topDishSlides = (stats: WrappedStats): ReactNode[] =>
         heading: 'ÅRETS BESTE RETTER',
         accent: '#059669',
         kickerPrefix: 'Beste rett nr.',
-        footer: 'Kun mat-score teller her — film teller ikke med',
         emptyText: 'Ingen retter ratet enda.',
         entries: dishEntries(stats.topDishes),
     });
@@ -75,7 +74,6 @@ export const topFilmSlides = (stats: WrappedStats): ReactNode[] =>
         heading: 'ÅRETS BESTE FILMER',
         accent: '#db2777',
         kickerPrefix: 'Beste film nr.',
-        footer: 'Kun film-score teller her — mat teller ikke med',
         emptyText: 'Ingen filmer ratet enda.',
         entries: filmEntries(stats.topFilms),
     });
@@ -89,7 +87,7 @@ export const bottomFilmSlides = (stats: WrappedStats): ReactNode[] =>
         heading: 'STØRSTE SKUFFELSER',
         accent: '#fb923c',
         kickerPrefix: 'Største skuffelse nr.',
-        footer: 'Vi så dem likevel — det er derfor vi er her 🎬',
+        footer: 'Vi så dem likevel 🎬',
         emptyText: 'Ingen filmer ratet enda.',
         entries: filmEntries(stats.bottomFilms),
     });

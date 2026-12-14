@@ -203,8 +203,8 @@ const WrappedPage = () => {
 
             <p className="mt-2 text-center text-xs text-zinc-400">
                 {isAdmin
-                    ? 'Viser hele gjengens wrapped (admin)'
-                    : 'Viser din personlige wrapped — totale poeng for alle er admin-only'}
+                    ? 'Viser hele gjuttas wrapped (admin)'
+                    : 'Viser din personlige wrapped, totale poeng for alle er admin-only'}
             </p>
         </div>
     );

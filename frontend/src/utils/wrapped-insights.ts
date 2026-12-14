@@ -49,7 +49,7 @@ const dinnerSummary = (dinner: Dinner, users: User[]): string => {
     const film = dinner.filmTitle ?? 'ukjent film';
     const host = nameOf(users, dinner.hostUserId);
 
-    return `«${dish}» hos ${host} ${formatDate(dinner.date)} — med filmen «${film}»`;
+    return `«${dish}» hos ${host} ${formatDate(dinner.date)}, med filmen «${film}»`;
 };
 
 interface DinnerInsight {
@@ -150,7 +150,7 @@ const driftFact = (insights: DinnerInsight[]): WrappedFact | null => {
         return {
             emoji: '🎭',
             title: 'Ingen sesongdrift',
-            detail: 'Gjengen har vært like strenge hele året — film-scorene i første og andre halvdel av året er helt like.',
+            detail: 'Gutta har vært like strenge hele året, film-scorene i første og andre halvdel av året er helt like.',
         };
     }
 
@@ -158,12 +158,12 @@ const driftFact = (insights: DinnerInsight[]): WrappedFact | null => {
         ? {
               emoji: '📈',
               title: 'Filmer ble bedre ratet mot slutten',
-              detail: `Film-scorene var ${String(diff)} poeng høyere i andre halvdel av året — kanskje bedre filmvalg, eller en snillere gjeng?`,
+              detail: `Film-scorene var ${String(diff)} poeng høyere i andre halvdel av året, kanskje bedre filmvalg, eller en snillere gjutt?`,
           }
         : {
               emoji: '📉',
               title: 'Kravene økte mot slutten',
-              detail: `Film-scorene var ${String(Math.abs(diff))} poeng lavere i andre halvdel av året — gjengen ble tøffere!`,
+              detail: `Film-scorene var ${String(Math.abs(diff))} poeng lavere i andre halvdel av året, gutta ble tøffere!`,
           };
 };
 
@@ -187,7 +187,7 @@ const perfectTenFact = (insights: DinnerInsight[]): WrappedFact | null => {
     return {
         emoji: '💯',
         title: 'Andel perfekte 10-ere',
-        detail: `${String(tens)} av ${String(total)} ratings (${String(pct)}%) var en perfekt 10'er — gjengen er sjenerøs!`,
+        detail: `${String(tens)} av ${String(total)} ratings (${String(pct)}%) var en perfekt 10'er, gutta er sjenerøse!`,
     };
 };
 
@@ -220,12 +220,12 @@ const personalBiasFact = (input: InsightInput): WrappedFact | null => {
         ? {
               emoji: '🎬🍽️',
               title: 'Du er et filmmenneske',
-              detail: `Du rater filmer ${String(diff)} poeng høyere enn mat — på mandager er det film først, middag sist.`,
+              detail: `Du rater filmer ${String(diff)} poeng høyere enn mat, på mandager er det film først, middag sist.`,
           }
         : {
               emoji: '🍽️🎬',
               title: 'Maten kommer først for deg',
-              detail: `Du rater mat ${String(Math.abs(diff))} poeng høyere enn film — dette er middag først, film sist.`,
+              detail: `Du rater mat ${String(Math.abs(diff))} poeng høyere enn film, dette er middag først, film sist.`,
           };
 };
 
@@ -257,7 +257,7 @@ const weekdayFact = (dinners: Dinner[]): WrappedFact | null => {
         return {
             emoji: '🗓️',
             title: 'Ikke alle var på mandag',
-            detail: `${String(otherDays)} av ${String(past.length)} middager har faktisk ikke vært på mandag — de landet på ${offDays}!`,
+            detail: `${String(otherDays)} av ${String(past.length)} middager har faktisk ikke vært på mandag, de landet på ${offDays}!`,
         };
     }
 
@@ -274,7 +274,7 @@ const weekdayFact = (dinners: Dinner[]): WrappedFact | null => {
     return {
         emoji: '🗓️',
         title: 'Hver middag på mandag',
-        detail: `Alle ${String(past.length)} middager har vært på mandag — ${String(weeks)} uker på rad uten unntak.`,
+        detail: `Alle ${String(past.length)} middager har vært på mandag, ${String(weeks)} uker på rad uten unntak.`,
     };
 };
 
@@ -305,7 +305,7 @@ const longestGapFact = (dinners: Dinner[]): WrappedFact | null => {
     return {
         emoji: '⏳',
         title: 'Lengste pause mellom middager',
-        detail: `Lengste opphold mellom to middager var ${String(longestGap)} dager — det var stille en stund!`,
+        detail: `Lengste opphold mellom to middager var ${String(longestGap)} dager, det var stille en stund!`,
     };
 };
 
@@ -325,7 +325,7 @@ const insightFns: InsightFn[] = [
         return {
             emoji: '🤯',
             title: `Mest omstridt: «${controversial.dinner.filmTitle ?? 'ukjent'}»`,
-            detail: `${dinnerSummary(controversial.dinner, input.users)} — ${String(controversial.filmSpread)} poeng mellom høyeste og laveste rating!`,
+            detail: `${dinnerSummary(controversial.dinner, input.users)}, ${String(controversial.filmSpread)} poeng mellom høyeste og laveste rating!`,
         };
     },
     (input, insights) => {
@@ -338,7 +338,7 @@ const insightFns: InsightFn[] = [
         return {
             emoji: '⚖️',
             title: 'Størst film-vs-mat-forskjell',
-            detail: `${dinnerSummary(gap.dinner, input.users)} — her ${gapDirection(gap)} med ${String(Math.abs(round1(gap.gap ?? 0)))} poeng.`,
+            detail: `${dinnerSummary(gap.dinner, input.users)}, her ${gapDirection(gap)} med ${String(Math.abs(round1(gap.gap ?? 0)))} poeng.`,
         };
     },
     (_input, insights) => driftFact(insights),

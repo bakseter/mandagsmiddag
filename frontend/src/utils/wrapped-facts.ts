@@ -67,7 +67,7 @@ const personalPenaltyFacts = (
             {
                 emoji: '😬',
                 title: 'Dine trekkpoeng',
-                detail: `Du fikk ${String(stats.penaltyTotal)} i trekkpoeng totalt — skjerp deg!`,
+                detail: `Du fikk ${String(stats.penaltyTotal)} i trekkpoeng totalt, skjerp deg!`,
             },
         ];
     }
@@ -83,8 +83,8 @@ const personalPenaltyFacts = (
         return [
             {
                 emoji: '⚖️',
-                title: 'Bonus og trekk i gjengen',
-                detail: `${String(penalties.length)} bonus/trekk utdelt — i snitt ${String(avgPenalty)} poeng per tildeling.`,
+                title: 'Bonus og trekk i gjutta',
+                detail: `${String(penalties.length)} bonus/trekk utdelt, i snitt ${String(avgPenalty)} poeng per tildeling.`,
             },
         ];
     }
@@ -108,7 +108,7 @@ export const buildFunFacts = (input: FactInput): WrappedFact[] => {
         facts.push({
             emoji: '🃏',
             title: 'Flest bonus/trekk mottatt',
-            detail: `${mostPenalized.name} har fått ${String(mostPenalized.count)} bonus- eller trekkpoeng totalt — flest av gjengen!`,
+            detail: `${mostPenalized.name} har fått ${String(mostPenalized.count)} bonus- eller trekkpoeng totalt, flest av gutta!`,
         });
     }
 

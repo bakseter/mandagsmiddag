@@ -261,13 +261,6 @@ export const ScoreTrendSlide = ({ trend }: { trend: TrendPoint[] }) => {
                     Ingen ratings enda.
                 </p>
             )}
-            <p
-                className="wrapped-reveal mt-6 max-w-4xl text-lg opacity-50"
-                style={{ animationDelay: '2200ms' }}
-            >
-                Gjennomsnittlig film- og mat-score per middag (0–10) — ble
-                gjengen tøffere?
-            </p>
         </SlideShell>
     );
 };
