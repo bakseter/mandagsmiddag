@@ -87,6 +87,38 @@
         0 2px 14px rgb(0 0 0 / 0.3);
 }
 
+/* ---- Wrapped fluid text (scales with the slide canvas, shrinks on mobile) ----
+   The slide shell is a size container, so cqmin units track the actual
+   Canvas: on a phone in portrait the whole slide scales down proportionally
+   Instead of fixed rem text overflowing. */
+.wrapped-kicker {
+    font-size: clamp(0.65rem, 2.2cqmin, 0.875rem);
+}
+
+.wrapped-body {
+    font-size: clamp(0.95rem, 3cqmin, 1.5rem);
+}
+
+.wrapped-body-lg {
+    font-size: clamp(1.1rem, 3.6cqmin, 1.875rem);
+}
+
+.wrapped-title {
+    font-size: clamp(1.4rem, 5cqmin, 3rem);
+}
+
+.wrapped-score {
+    font-size: clamp(1.8rem, 6.5cqmin, 3.75rem);
+}
+
+/* Lucide icons scale with the canvas too (CSS overrides the width/height
+   Attributes lucide sets). The chart <svg> has no .lucide class, so it is
+   Unaffected and keeps scaling via its viewBox. */
+.wrapped-slide-content svg.lucide {
+    width: clamp(2.25rem, 9cqmin, 4.5rem);
+    height: clamp(2.25rem, 9cqmin, 4.5rem);
+}
+
 /* ---- Wrapped charts ---- */
 
 @keyframes wrapped-draw-line {
