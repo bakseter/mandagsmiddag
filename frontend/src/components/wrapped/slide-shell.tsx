@@ -193,7 +193,10 @@ export const OutlineText = ({
                 fontSize: sizes[size],
                 animationDelay: `${String(animationDelay)}ms`,
                 WebkitTextStroke: '2.5px currentColor',
-                color: 'transparent',
+                // Transparent fill via text-fill-color so currentColor (the
+                // Stroke) keeps the inherited text color instead of going
+                // Transparent itself.
+                WebkitTextFillColor: 'transparent',
             }}
         >
             {children}

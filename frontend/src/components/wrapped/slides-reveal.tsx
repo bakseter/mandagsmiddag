@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { RevealEntry } from '@/components/wrapped/reveal-slides';
 import {
+    Confetti,
     OutlineText,
     SlideShell,
     type SlideTheme,
@@ -33,6 +34,8 @@ export const RevealSlide = ({
     footer,
 }: RevealSlideProps) => (
     <SlideShell theme={theme} variant={variant}>
+        {/* Confetti celebration on every number 1 reveal */}
+        {place === 1 && <Confetti pieces={60} />}
         <div
             className="wrapped-pop mx-auto mb-[1.5cqmin]"
             style={{ color: accent }}
@@ -40,7 +43,7 @@ export const RevealSlide = ({
             {icon}
         </div>
         <OutlineText animationDelay={150} size="xl">
-            {heading}
+            {place === 1 ? `🥇 ${heading}` : heading}
         </OutlineText>
         <p
             className="wrapped-reveal mt-[1cqmin] text-sm font-bold uppercase tracking-[0.3em] opacity-50"

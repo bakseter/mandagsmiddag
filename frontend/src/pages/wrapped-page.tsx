@@ -90,7 +90,11 @@ const WrappedPage = () => {
         const base = [
             <IntroSlide key="intro" stats={stats} />,
             <CountSlide key="count" stats={stats} />,
-            <PointsSlide key="points" stats={stats} />,
+            // Personal points slide only in the personal view — admins see
+            // Group stats, and the scoreboard countdown covers points there.
+            ...(stats.isPersonal
+                ? [<PointsSlide key="points" stats={stats} />]
+                : []),
             // Every ranking is revealed one entry per slide, countdown from
             // Last place to number 1 — the winner only on the final slide.
             ...topDishSlides(stats),
