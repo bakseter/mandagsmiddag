@@ -28,7 +28,10 @@ const light = (bg: string, accent: string): SlideTheme => ({
 export const IntroSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#0c0a09', '#fbbf24')} variant={0}>
         <div className="wrapped-pop">
-            <PartyPopper size={72} className="mx-auto mb-[1.5cqmin] text-amber-400" />
+            <PartyPopper
+                size={72}
+                className="mx-auto mb-[1.5cqmin] text-amber-400"
+            />
         </div>
         <h1
             className="wrapped-reveal font-black tracking-tighter"
@@ -68,7 +71,10 @@ export const IntroSlide = ({ stats }: SlideProps) => (
 
 export const CountSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={light('#fafaf9', '#0ea5e9')} variant={1}>
-        <Sparkles size={64} className="wrapped-pop mx-auto mb-[1.5cqmin] text-sky-500" />
+        <Sparkles
+            size={64}
+            className="wrapped-pop mx-auto mb-[1.5cqmin] text-sky-500"
+        />
         <OutlineText animationDelay={150} size="xxl">
             SÅ MYE
         </OutlineText>
@@ -99,7 +105,10 @@ export const CountSlide = ({ stats }: SlideProps) => (
 
 export const PointsSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#1c1917', '#fb923c')} variant={2}>
-        <Crown size={64} className="wrapped-pop mx-auto mb-[1.5cqmin] text-orange-400" />
+        <Crown
+            size={64}
+            className="wrapped-pop mx-auto mb-[1.5cqmin] text-orange-400"
+        />
         <OutlineText animationDelay={150} size="xxl">
             DINE POENG
         </OutlineText>
@@ -111,16 +120,7 @@ export const PointsSlide = ({ stats }: SlideProps) => (
                 animationDelay={300}
             />
         </div>
-        {stats.ownRank && stats.leader && !stats.isPersonal && (
-            <p
-                className="wrapped-reveal mt-[2.5cqmin] max-w-3xl text-2xl opacity-80"
-                style={{ animationDelay: '700ms' }}
-            >
-                {stats.ownRank === 1
-                    ? `🥇 Du leder an med ${String(stats.totalPoints)} poeng!`
-                    : `Du er nr. ${String(stats.ownRank)} på tabellen — ${stats.leader.name} leder med ${String(stats.leader.totalPoints)} poeng`}
-            </p>
-        )}
+        {/* Poengvinneren avsløres først på siste slide (OutroSlide) */}
         {stats.isPersonal && (
             <p
                 className="wrapped-reveal mt-[2.5cqmin] text-3xl opacity-80"
@@ -224,7 +224,10 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
 
 export const RaterSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#172554', '#818cf8')} variant={1}>
-        <Medal size={64} className="wrapped-pop mx-auto mb-[1.5cqmin] text-indigo-400" />
+        <Medal
+            size={64}
+            className="wrapped-pop mx-auto mb-[1.5cqmin] text-indigo-400"
+        />
         <OutlineText animationDelay={150} size="xl">
             GJENGENS RATERE
         </OutlineText>
@@ -277,7 +280,10 @@ export const OutroSlide = ({ stats }: SlideProps) => (
     <SlideShell theme={dark('#500724', '#f472b6')} variant={2}>
         <Confetti />
         <div className="wrapped-pop">
-            <PartyPopper size={72} className="mx-auto mb-[1.5cqmin] text-pink-400" />
+            <PartyPopper
+                size={72}
+                className="mx-auto mb-[1.5cqmin] text-pink-400"
+            />
         </div>
         <h2
             className="wrapped-reveal font-black tracking-tighter"

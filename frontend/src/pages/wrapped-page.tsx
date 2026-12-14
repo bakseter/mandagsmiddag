@@ -9,14 +9,14 @@ import { useGetCurrentUserQuery, useGetUsersQuery } from '@/api/user';
 import { ProgressDots } from '@/components/wrapped/slide-shell';
 import { ScoreTrendSlide } from '@/components/wrapped/slides-charts';
 import {
-    BottomDishesSlide,
-    BottomFilmsSlide,
-    TopDishesSlide,
-    TopFilmsSlide,
+    bottomDishSlides,
+    bottomFilmSlides,
+    topDishSlides,
+    topFilmSlides,
 } from '@/components/wrapped/slides-dinner';
 import {
-    CombinedRatersSlide,
-    SlowestRatersSlide,
+    combinedRaterSlides,
+    slowestRaterSlides,
 } from '@/components/wrapped/slides-lists';
 import {
     CountSlide,
@@ -90,13 +90,15 @@ const WrappedPage = () => {
             <IntroSlide key="intro" stats={stats} />,
             <CountSlide key="count" stats={stats} />,
             <PointsSlide key="points" stats={stats} />,
-            <TopDishesSlide key="top-dishes" stats={stats} />,
-            <BottomDishesSlide key="bottom-dishes" stats={stats} />,
-            <TopFilmsSlide key="top-films" stats={stats} />,
-            <BottomFilmsSlide key="bottom-films" stats={stats} />,
+            // Every ranking is revealed one entry per slide, countdown from
+            // Last place to number 1 — the winner only on the final slide.
+            ...topDishSlides(stats),
+            ...bottomDishSlides(stats),
+            ...topFilmSlides(stats),
+            ...bottomFilmSlides(stats),
             <ScoreTrendSlide key="score-trend" trend={scoreTrend} />,
-            <CombinedRatersSlide key="combined-raters" stats={stats} />,
-            <SlowestRatersSlide key="slowest" stats={stats} />,
+            ...combinedRaterSlides(stats),
+            ...slowestRaterSlides(stats),
             // One slide per fun fact, like a presentation.
             ...stats.funFacts.map((fact, index) => (
                 <FactSlide key={`fact-${String(index)}`} fact={fact} />
