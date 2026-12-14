@@ -87,7 +87,7 @@ export const bottomFilmSlides = (stats: WrappedStats): ReactNode[] =>
         heading: 'STØRSTE SKUFFELSER',
         accent: '#fb923c',
         kickerPrefix: 'Største skuffelse nr.',
-        footer: 'Vi så dem likevel 🎬',
+        footer: 'Vi så den likevel! 🎬',
         emptyText: 'Ingen filmer ratet enda.',
         entries: filmEntries(stats.bottomFilms),
     });

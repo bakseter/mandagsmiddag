@@ -83,7 +83,7 @@ const personalPenaltyFacts = (
         return [
             {
                 emoji: '⚖️',
-                title: 'Bonus og trekk i gjutta',
+                title: 'Bonus og trekk på gutta',
                 detail: `${String(penalties.length)} bonus/trekk utdelt, i snitt ${String(avgPenalty)} poeng per tildeling.`,
             },
         ];

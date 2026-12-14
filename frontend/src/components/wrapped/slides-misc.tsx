@@ -58,7 +58,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
         >
             {stats.isPersonal
                 ? `Ditt år med mandagsmiddag, ${stats.userName} 🎬🍽️`
-                : 'Hele gjuttas år med mandagsmiddag 🎬🍽️'}
+                : 'Guttas år med mandagsmiddag 🎬🍽️'}
         </p>
         <p
             className="wrapped-reveal mt-[1.5cqmin] text-sm uppercase tracking-[0.3em] opacity-40"
@@ -171,7 +171,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
             className="wrapped-pop mx-auto mb-[1.5cqmin] text-emerald-400"
         />
         <OutlineText animationDelay={150} size="xl">
-            {stats.isPersonal ? 'DIN PERSONLIGHET' : 'GJUTTAS SNITT'}
+            {stats.isPersonal ? 'PERSONLIG SNITT' : 'GUTTAS SNITT'}
         </OutlineText>
         <div className="mt-[1.75cqmin] flex items-center justify-center gap-[5cqmin]">
             {stats.avgFilmScoreGiven !== null && (
@@ -192,7 +192,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                     <div className="mt-4 text-base font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal
                             ? 'ditt filmsnitt'
-                            : 'gjuttas filmsnitt'}
+                            : 'guttas filmsnitt'}
                     </div>
                 </div>
             )}
@@ -212,9 +212,7 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         <span className="text-5xl opacity-50">/10</span>
                     </div>
                     <div className="mt-4 text-base font-bold uppercase tracking-[0.25em] opacity-60">
-                        {stats.isPersonal
-                            ? 'ditt matsnitt'
-                            : 'gjuttas matsnitt'}
+                        {stats.isPersonal ? 'ditt matsnitt' : 'guttas matsnitt'}
                     </div>
                 </div>
             )}
