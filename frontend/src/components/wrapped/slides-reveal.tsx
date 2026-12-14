@@ -46,7 +46,7 @@ export const RevealSlide = ({
             {place === 1 ? `🥇 ${heading}` : heading}
         </OutlineText>
         <p
-            className="wrapped-reveal mt-[1cqmin] text-sm font-bold uppercase tracking-[0.3em] opacity-50"
+            className="wrapped-reveal wrapped-kicker mt-[1cqmin] font-bold uppercase tracking-[0.3em] opacity-50"
             style={{ animationDelay: '300ms' }}
         >
             {kicker}
@@ -62,27 +62,26 @@ export const RevealSlide = ({
             {String(place)}
         </div>
         <div
-            className="wrapped-reveal mt-[1.5cqmin] px-4 text-3xl font-bold md:text-5xl"
+            className="wrapped-reveal wrapped-title mt-[1.5cqmin] px-4 font-bold"
             style={{ animationDelay: '650ms' }}
         >
             {entry.title}
-            {entry.isSelf && ' (deg)'}
         </div>
         <p
-            className="wrapped-reveal mt-[1cqmin] max-w-4xl px-4 text-xl opacity-70 md:text-2xl"
+            className="wrapped-reveal wrapped-body mt-[1cqmin] max-w-4xl px-4 opacity-70"
             style={{ animationDelay: '800ms' }}
         >
             {entry.subtitle}
         </p>
         <div
-            className="wrapped-pop mt-[2cqmin] text-5xl font-black md:text-6xl"
+            className="wrapped-pop wrapped-score mt-[2cqmin] font-black"
             style={{ color: accent, animationDelay: '950ms' }}
         >
             {entry.value}
         </div>
         {footer && (
             <p
-                className="wrapped-reveal mt-[1.5cqmin] max-w-4xl px-4 text-lg opacity-50"
+                className="wrapped-reveal wrapped-body mt-[1.5cqmin] max-w-4xl px-4 opacity-50"
                 style={{ animationDelay: '1150ms' }}
             >
                 {footer}

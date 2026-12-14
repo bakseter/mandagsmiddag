@@ -53,7 +53,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
             WRAPPED
         </OutlineText>
         <p
-            className="wrapped-reveal mt-[1.75cqmin] max-w-3xl text-2xl opacity-70 md:text-3xl"
+            className="wrapped-reveal mt-[1.75cqmin] max-w-3xl wrapped-body-lg opacity-70"
             style={{ animationDelay: '600ms' }}
         >
             {stats.isPersonal
@@ -61,7 +61,7 @@ export const IntroSlide = ({ stats }: SlideProps) => (
                 : 'Guttas år med mandagsmiddag 🎬🍽️'}
         </p>
         <p
-            className="wrapped-reveal mt-[1.5cqmin] text-sm uppercase tracking-[0.3em] opacity-40"
+            className="wrapped-reveal mt-[1.5cqmin] wrapped-kicker uppercase tracking-[0.3em] opacity-40"
             style={{ animationDelay: '900ms' }}
         >
             Klikk eller bruk piltastene for å bla
@@ -93,7 +93,7 @@ export const CountSlide = ({ stats }: SlideProps) => (
             />
         </div>
         <p
-            className="wrapped-reveal mt-20 text-2xl opacity-60"
+            className="wrapped-reveal mt-[3cqmin] wrapped-body-lg opacity-60"
             style={{ animationDelay: '900ms' }}
         >
             {stats.isPersonal
@@ -123,7 +123,7 @@ export const PointsSlide = ({ stats }: SlideProps) => (
         {/* Poengvinneren avsløres først på siste slide (OutroSlide) */}
         {stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-[2.5cqmin] text-3xl opacity-80"
+                className="wrapped-reveal mt-[2.5cqmin] wrapped-title opacity-80"
                 style={{ animationDelay: '700ms' }}
             >
                 1 poeng per film + 1 poeng per middag, pluss bonus/trekk
@@ -150,13 +150,13 @@ export const FactSlide = ({ fact }: { fact: WrappedFact }) => (
             </OutlineText>
         </div>
         <p
-            className="wrapped-reveal mt-[1.75cqmin] max-w-4xl text-2xl leading-relaxed opacity-80 md:text-3xl"
+            className="wrapped-reveal mt-[1.75cqmin] max-w-4xl wrapped-body-lg leading-relaxed opacity-80"
             style={{ animationDelay: '550ms' }}
         >
             {fact.detail}
         </p>
         <p
-            className="wrapped-reveal mt-[1.5cqmin] text-sm uppercase tracking-[0.3em] opacity-40"
+            className="wrapped-reveal mt-[1.5cqmin] wrapped-kicker uppercase tracking-[0.3em] opacity-40"
             style={{ animationDelay: '850ms' }}
         >
             Fun fact
@@ -187,9 +187,9 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         }}
                     >
                         {String(stats.avgFilmScoreGiven)}
-                        <span className="text-5xl opacity-50">/10</span>
+                        <span className="wrapped-score opacity-50">/10</span>
                     </div>
-                    <div className="mt-4 text-base font-bold uppercase tracking-[0.25em] opacity-60">
+                    <div className="mt-[1cqmin] wrapped-kicker font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal
                             ? 'ditt filmsnitt'
                             : 'guttas filmsnitt'}
@@ -209,9 +209,9 @@ export const PersonalitySlide = ({ stats }: SlideProps) => (
                         }}
                     >
                         {String(stats.avgFoodScoreGiven)}
-                        <span className="text-5xl opacity-50">/10</span>
+                        <span className="wrapped-score opacity-50">/10</span>
                     </div>
-                    <div className="mt-4 text-base font-bold uppercase tracking-[0.25em] opacity-60">
+                    <div className="mt-[1cqmin] wrapped-kicker font-bold uppercase tracking-[0.25em] opacity-60">
                         {stats.isPersonal ? 'ditt matsnitt' : 'guttas matsnitt'}
                     </div>
                 </div>
@@ -238,10 +238,10 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                     <div style={{ fontSize: 'clamp(2.5rem, 6cqmin, 4.5rem)' }}>
                         😇
                     </div>
-                    <div className="mt-4 text-3xl font-bold md:text-4xl">
+                    <div className="mt-[1cqmin] wrapped-title font-bold">
                         {stats.kindestRater.name}
                     </div>
-                    <div className="mt-2 text-xl text-emerald-400 md:text-2xl">
+                    <div className="mt-[0.5cqmin] wrapped-body text-emerald-400">
                         snillest, {String(stats.kindestRater.avg)}/10
                     </div>
                 </div>
@@ -254,10 +254,10 @@ export const RaterSlide = ({ stats }: SlideProps) => (
                     <div style={{ fontSize: 'clamp(2.5rem, 6cqmin, 4.5rem)' }}>
                         🧐
                     </div>
-                    <div className="mt-4 text-3xl font-bold md:text-4xl">
+                    <div className="mt-[1cqmin] wrapped-title font-bold">
                         {stats.harshestRater.name}
                     </div>
-                    <div className="mt-2 text-xl text-rose-400 md:text-2xl">
+                    <div className="mt-[0.5cqmin] wrapped-body text-rose-400">
                         tøffest, {String(stats.harshestRater.avg)}/10
                     </div>
                 </div>
@@ -265,7 +265,7 @@ export const RaterSlide = ({ stats }: SlideProps) => (
         </div>
         {(!stats.kindestRater || !stats.harshestRater) && (
             <p
-                className="wrapped-reveal mt-[1.5cqmin] text-xl opacity-70"
+                className="wrapped-reveal mt-[1.5cqmin] wrapped-body opacity-70"
                 style={{ animationDelay: '700ms' }}
             >
                 Flere ratings trengs for å kåre snilleste og tøffeste rater.
@@ -295,7 +295,7 @@ export const OutroSlide = ({ stats }: SlideProps) => (
         </h2>
         {stats.leader && !stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-[1.75cqmin] text-2xl opacity-85 md:text-3xl"
+                className="wrapped-reveal mt-[1.75cqmin] wrapped-body-lg opacity-85"
                 style={{ animationDelay: '550ms' }}
             >
                 👑 {stats.leader.name} tar hjem seieren med{' '}
@@ -304,14 +304,14 @@ export const OutroSlide = ({ stats }: SlideProps) => (
         )}
         {stats.isPersonal && (
             <p
-                className="wrapped-reveal mt-[1.75cqmin] text-2xl opacity-85 md:text-3xl"
+                className="wrapped-reveal mt-[1.75cqmin] wrapped-body-lg opacity-85"
                 style={{ animationDelay: '550ms' }}
             >
                 Du samlet {String(stats.totalPoints)} poeng i år 🎉
             </p>
         )}
         <p
-            className="wrapped-reveal mt-[1.5cqmin] text-sm uppercase tracking-[0.35em] opacity-40"
+            className="wrapped-reveal mt-[1.5cqmin] wrapped-kicker uppercase tracking-[0.35em] opacity-40"
             style={{ animationDelay: '850ms' }}
         >
             Vi sees neste mandag 🍽️🎬

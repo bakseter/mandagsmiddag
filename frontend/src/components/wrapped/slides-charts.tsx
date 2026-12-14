@@ -172,7 +172,7 @@ const ChartLegend = ({ lines }: { lines: LineSpec[] }) => (
         {lines.map((line) => (
             <span
                 key={line.name}
-                className="wrapped-reveal inline-flex items-center gap-2.5 text-xl text-white/80"
+                className="wrapped-reveal inline-flex items-center gap-2.5 wrapped-body text-white/80"
                 style={{ animationDelay: '1800ms' }}
             >
                 <span
@@ -257,7 +257,7 @@ export const ScoreTrendSlide = ({ trend }: { trend: TrendPoint[] }) => {
                     <SvgChart lines={lines} max={max} xLabels={xLabels} />
                 </div>
             ) : (
-                <p className="wrapped-reveal mt-[1.5cqmin] text-xl opacity-70">
+                <p className="wrapped-reveal mt-[1.5cqmin] wrapped-body opacity-70">
                     Ingen ratings enda.
                 </p>
             )}
