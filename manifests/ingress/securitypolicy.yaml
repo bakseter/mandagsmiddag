@@ -4,6 +4,11 @@ metadata:
   name: mandagsmiddag-oidc
   namespace: mandagsmiddag
 spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mandagsmiddag
+
   oidc:
     provider:
       issuer: https://authentik.bakseter.no/application/o/mandagsmiddag/
@@ -21,8 +26,3 @@ spec:
     forwardAccessToken: true
     refreshToken: true
     cookieDomain: mandagsmiddag.no
-
-  targetRefs:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: mandagsmiddag

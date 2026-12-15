@@ -5,10 +5,10 @@ metadata:
   namespace: mandagsmiddag
 spec:
   parentRefs:
-    - name: cloudflared
-      namespace: cloudflared
-      group: gateway.networking.k8s.io
+    - group: gateway.networking.k8s.io
       kind: Gateway
+      name: cloudflared
+      namespace: cloudflared
 
   hostnames:
     - mandagsmiddag.no

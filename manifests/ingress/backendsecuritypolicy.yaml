@@ -8,9 +8,10 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: mandagsmiddag
+
   rateLimit:
     local:
       rules:
         - limit:
-            requests: 60
+            requests: 1500
             unit: Minute
