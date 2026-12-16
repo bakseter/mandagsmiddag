@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useGetDinnersQuery } from '@/api/dinner';
 import { useGetPenaltiesQuery } from '@/api/penalty';
-import { useGetRatingsByUserQuery, useGetRatingsQuery } from '@/api/rating';
+import { useGetRatingsQuery } from '@/api/rating';
 import { useGetScoreForUserQuery, useGetScoresQuery } from '@/api/score';
 import { useGetCurrentUserQuery, useGetUsersQuery } from '@/api/user';
 import { ProgressDots } from '@/components/wrapped/slide-shell';
@@ -31,27 +31,16 @@ import {
 import { computeWrapped } from '@/utils/wrapped';
 import { computeScoreTrend } from '@/utils/wrapped-charts';
 
-// /rating is admin-only; non-admins must use /rating/user to get their own
-// Ratings, otherwise the personal wrapped shows no ratings at all.
-const useRatingsForScope = (isAdmin: boolean) => {
-    const allRatings = useGetRatingsQuery(null, { skip: !isAdmin });
-    const ownRatings = useGetRatingsByUserQuery(null, { skip: isAdmin });
-
-    return {
-        ratings: isAdmin ? (allRatings.data ?? []) : (ownRatings.data ?? []),
-        isLoading: isAdmin ? allRatings.isLoading : ownRatings.isLoading,
-    };
-};
-
 const WrappedPage = () => {
     const { data: currentUser } = useGetCurrentUserQuery();
     const isAdmin = currentUser?.isAdmin ?? false;
 
     const { data: dinners = [], isLoading: dinnersLoading } =
         useGetDinnersQuery();
-    const { ratings, isLoading: ratingsLoading } = useRatingsForScope(isAdmin);
+    const { data: ratings = [], isLoading: ratingsLoading } =
+        useGetRatingsQuery();
     const { data: penalties = [], isLoading: penaltiesLoading } =
-        useGetPenaltiesQuery(null, { skip: !isAdmin });
+        useGetPenaltiesQuery();
     const { data: users = [], isLoading: usersLoading } = useGetUsersQuery({
         dummy: true,
     });
