@@ -73,8 +73,8 @@ importers:
         specifier: 14.0.0
         version: 14.0.0(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-unicorn:
-        specifier: 81.0.0
-        version: 81.0.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
+        specifier: 81.0.1
+        version: 81.0.1(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
       globals:
         specifier: 17.15.0
         version: 17.15.0
@@ -766,8 +766,8 @@ packages:
     peerDependencies:
       eslint: '>=5.0.0'
 
-  eslint-plugin-unicorn@81.0.0:
-    resolution: {integrity: sha512-gUnqwY1cZCrwfNPbx0zNMRVkitI1FYCKiWt4YzObZDhVLhqhEsjsyNWlVjmKGjknnDkBDZgofS3+eXqRsXoI6g==}
+  eslint-plugin-unicorn@81.0.1:
+    resolution: {integrity: sha512-cOO7wuYYgt9WXOgVimYjMSKOTJcND6Ud0bG/qmCc6W5TK9xT8PrOhz5INzglGi/mOy4z8N4SsyG+aQ6wYZOZLw==}
     engines: {node: '>=22.13'}
     peerDependencies:
       eslint: '>=10.4'
@@ -2063,7 +2063,7 @@ snapshots:
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)
 
-  eslint-plugin-unicorn@81.0.0(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3):
+  eslint-plugin-unicorn@81.0.1(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0))
       '@eslint/css-tree': 4.1.5
