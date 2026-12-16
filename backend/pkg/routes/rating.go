@@ -3,7 +3,6 @@ package routes
 import (
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/bakseter/mandagsmiddag/pkg/config"
 	"github.com/bakseter/mandagsmiddag/pkg/models"
@@ -12,12 +11,11 @@ import (
 )
 
 type RatingJSON struct {
-	ID          uint   `json:"id,omitempty"`
-	UserID      uint   `json:"userId,omitempty"`
-	FilmScore   int    `json:"filmScore,omitempty"`
-	DinnerScore *int   `json:"dinnerScore"`
-	DinnerID    uint   `json:"dinnerId,omitempty"`
-	CreatedAt   string `json:"createdAt,omitempty"`
+	ID          uint `json:"id,omitempty"`
+	UserID      uint `json:"userId,omitempty"`
+	FilmScore   int  `json:"filmScore,omitempty"`
+	DinnerScore *int `json:"dinnerScore"`
+	DinnerID    uint `json:"dinnerId,omitempty"`
 }
 
 func RatingRoutes(router *gin.RouterGroup, conf *config.Config) {
@@ -153,7 +151,6 @@ func getAllRatingsForUser(ctx *gin.Context, conf *config.Config) {
 			FilmScore:   rating.FilmScore,
 			DinnerScore: rating.DinnerScore,
 			DinnerID:    rating.DinnerID,
-			CreatedAt:   rating.CreatedAt.UTC().Format(time.RFC3339),
 		}
 		ratingList = append(ratingList, ratingJSON)
 	}
@@ -201,7 +198,6 @@ func getAllRatings(ctx *gin.Context, conf *config.Config) {
 			FilmScore:   rating.FilmScore,
 			DinnerScore: rating.DinnerScore,
 			DinnerID:    rating.DinnerID,
-			CreatedAt:   rating.CreatedAt.UTC().Format(time.RFC3339),
 		}
 		ratingList = append(ratingList, ratingJSON)
 	}
@@ -248,7 +244,6 @@ func getRatingWithID(ctx *gin.Context, conf *config.Config) {
 		FilmScore:   rating.FilmScore,
 		DinnerScore: rating.DinnerScore,
 		DinnerID:    rating.DinnerID,
-		CreatedAt:   rating.CreatedAt.UTC().Format(time.RFC3339),
 	}
 
 	ctx.JSON(200, ratingJSON)
