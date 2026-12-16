@@ -42,7 +42,7 @@ const combinedEntries = (
         value: (
             <>
                 {String(rater.avgCombined)}
-                <span className="wrapped-kicker opacity-60">/10</span>
+                <span className="text-2xl opacity-60">/10</span>
             </>
         ),
     }));
@@ -60,12 +60,12 @@ const slowestEntries = (
         value: rater.timed ? (
             <>
                 {String(rater.avgDaysLate)}{' '}
-                <span className="wrapped-kicker opacity-60">
+                <span className="text-2xl opacity-60">
                     {rater.avgDaysLate === 1 ? 'dag' : 'dager'} i snitt
                 </span>
             </>
         ) : (
-            <span className="wrapped-body font-bold opacity-70">
+            <span className="text-2xl font-bold opacity-70">
                 uten tidsstempel
             </span>
         ),
@@ -101,7 +101,7 @@ export const scoreboardSlides = (stats: WrappedStats): ReactNode[] => {
         value: (
             <>
                 {String(score.totalPoints)}{' '}
-                <span className="wrapped-kicker opacity-60">poeng</span>
+                <span className="text-2xl opacity-60">poeng</span>
             </>
         ),
     }));

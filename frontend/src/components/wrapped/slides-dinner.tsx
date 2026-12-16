@@ -18,7 +18,7 @@ const scoreValue = (score: number): ReactNode => (
             <Star size={30} className="fill-current" />
             {String(score)}
         </span>
-        <span className="wrapped-kicker opacity-60">/10</span>
+        <span className="text-2xl opacity-60">/10</span>
     </>
 );
 

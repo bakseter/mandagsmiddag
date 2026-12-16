@@ -131,7 +131,7 @@ export const SlideShell = ({
         style={{ backgroundColor: theme.bg, containerType: 'size' }}
     >
         <BackgroundShapes theme={theme} variant={variant} />
-        <div className="wrapped-text-shadow wrapped-slide-content relative z-10 flex w-full flex-col items-center">
+        <div className="wrapped-text-shadow relative z-10 flex w-full flex-col items-center">
             {children}
         </div>
     </div>
@@ -161,7 +161,7 @@ export const BigNumber = ({
         >
             {String(value)}
         </div>
-        <div className="wrapped-kicker mt-[1cqmin] font-bold uppercase tracking-[0.35em] opacity-60">
+        <div className="mt-4 text-base font-bold uppercase tracking-[0.35em] opacity-60 md:text-lg">
             {label}
         </div>
     </div>

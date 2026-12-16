@@ -58,7 +58,7 @@ export const revealSlides = ({
                     {heading}
                 </OutlineText>
                 <p
-                    className="wrapped-reveal wrapped-body-lg mt-[1.5cqmin] opacity-70"
+                    className="wrapped-reveal mt-[1.5cqmin] text-2xl opacity-70"
                     style={{ animationDelay: '400ms' }}
                 >
                     {emptyText}
