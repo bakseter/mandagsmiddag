@@ -15,7 +15,7 @@ COPY . .
 RUN pnpm build
 
 
-FROM nginx/nginx-unprivileged:1.31.11-alpine-otel@sha256:e442574dc1ac6f86d2a9286ebbf4b6ab0371ec038bf81e579c97de8c5ef64f99
+FROM nginx/nginx-unprivileged:1.31.11-alpine-otel@sha256:5355269a5fdea575a6eee82b051d0a6fe5ccb262d87e80597f166d4f956d7f6b
 
 USER root
 
