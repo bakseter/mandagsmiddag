@@ -9,7 +9,6 @@ const ratingSchema = z.object({
     filmScore: z.number(),
     dinnerScore: z.number().nullable(),
     dinnerId: z.number(),
-    createdAt: z.string().optional(),
 });
 
 type Rating = z.infer<typeof ratingSchema>;
