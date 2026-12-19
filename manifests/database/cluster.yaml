@@ -7,6 +7,7 @@ metadata:
     bakseter.net/backup-primary: 'true'
 spec:
   instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:aa612272d7842711011a266d763111ff0ada3a61b7c040d1e6905654fdd5b0f5
   affinity:
     nodeSelector:
       node.longhorn.io/create-default-disk: 'config'
@@ -20,5 +21,4 @@ spec:
       cpu: 50m
       memory: 128Mi
     limits:
-      cpu: 500m
       memory: 1Gi
