@@ -48,7 +48,7 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchName: 'mandagsmiddag-database-rw.mandagsmiddag.svc.clister.local'
+              - matchName: 'mandagsmiddag-database-rw.mandagsmiddag.svc.cluster.local'
               - matchName: 'opentelemetry-collector-gateway.otel.svc.cluster.local'
               - matchName: 'authentik.bakseter.no'
               - matchName: 'api.themoviedb.org'
