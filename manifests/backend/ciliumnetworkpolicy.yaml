@@ -30,8 +30,8 @@ spec:
       toPorts:
         - rules:
             http:
-              - path: '/metrics'
-                method: 'GET'
+              - method: 'GET'
+                path: '/metrics'
           ports:
             - port: '8080'
               protocol: TCP
@@ -48,7 +48,10 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: '*'
+              - matchName: 'mandagsmiddag-database-rw.mandagsmiddag.svc.clister.local'
+              - matchName: 'opentelemetry-collector-gateway.otel.svc.cluster.local'
+              - matchName: 'authentik.bakseter.no'
+              - matchName: 'api.themoviedb.org'
 
     # Allow egress to database
     - toEndpoints:

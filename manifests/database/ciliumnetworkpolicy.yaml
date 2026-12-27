@@ -1,12 +1,14 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: database
+  name: mandagsmiddag-database
   namespace: mandagsmiddag
 spec:
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/instance: mandagsmiddag-database
+      cnpg.io/cluster: mandagsmiddag-database
+      app.kubernetes.io/component: database
+
   ingress:
     # Allow traffic from backend
     - fromEndpoints:
@@ -20,8 +22,8 @@ spec:
     # Allow ingress from CloudNativePG operator
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: cloudnative-pg
             k8s:io.kubernetes.pod.namespace: cnpg-system
+            app.kubernetes.io/name: cloudnative-pg
       toPorts:
         - ports:
             - port: '5432'
@@ -29,10 +31,15 @@ spec:
             - port: '8000'
               protocol: TCP
 
-    # Allow ingress from database replicas (all ports, for replication ephemeral ports)
+    # Allow ingress from database replicas
     - fromEndpoints:
         - matchLabels:
-            app.kubernetes.io/instance: mandagsmiddag-database
+            cnpg.io/cluster: mandagsmiddag-database
+            app.kubernetes.io/component: database
+      toPorts:
+        - ports:
+            - port: '5432'
+              protocol: TCP
 
     # Allow ICMP from nodes (health checks / CNI liveness)
     - fromEntities:
@@ -42,6 +49,20 @@ spec:
         - fields:
             - type: 8
               family: IPv4
+
+    # Allow /metrics from Prometheus
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: '9187'
+              protocol: TCP
+          rules:
+            http:
+              - method: GET
+                path: /metrics
   egress:
     # Allow egress to kube-dns (needed for DNS resolution)
     - toEndpoints:
@@ -54,7 +75,8 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchPattern: '*'
+              - matchName: 'kubernetes.default.svc.cluster.local'
+              - matchName: 'authentik-database-rw.authentik.svc.cluster.local'
 
     # Allow egress to kube-apiserver (needed for getting Cluster CR (?))
     - toEntities:
