@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: mandagsmiddag-database-daily
+  namespace: mandagsmiddag
+spec:
+  schedule: '0 0 12 * * *'
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: mandagsmiddag-database
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

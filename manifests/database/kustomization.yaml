@@ -7,5 +7,10 @@ labels:
       app.kubernetes.io/name: mandagsmiddag-database
 
 resources:
+  - bucket.yaml
   - ciliumnetworkpolicy.yaml
   - cluster.yaml
+  - kustomization.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml
+  - sealedsecret.yaml

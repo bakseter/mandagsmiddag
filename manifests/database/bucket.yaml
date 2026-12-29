@@ -1,0 +1,8 @@
+apiVersion: objectstorage.hetzner.bakseter.no/v1alpha1
+kind: Bucket
+metadata:
+  name: mandagsmiddag-backup
+  namespace: mandagsmiddag
+spec:
+  name: bakseter-homelab-barman-mandagsmiddag-backup
+  location: hel1
