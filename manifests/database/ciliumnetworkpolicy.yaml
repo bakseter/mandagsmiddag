@@ -77,15 +77,24 @@ spec:
             dns:
               - matchName: 'kubernetes.default.svc.cluster.local'
               - matchName: 'mandagsmiddag-database-rw.mandagsmiddag.svc.cluster.local'
+              - matchName: 'hel1.your-objectstorage.com'
 
     # Allow egress to kube-apiserver (needed for getting Cluster CR (?))
     - toEntities:
         - kube-apiserver
+      toPorts:
+        - ports:
+            - port: '6443'
+              protocol: TCP
 
-    # Allow egress to database replicas (all ports, for replication ephemeral ports)
+    # Allow egress to database replicas
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: mandagsmiddag-database
+      toPorts:
+        - ports:
+            - port: '5432'
+              protocol: TCP
 
     # Allow egress to CloudNativePG operator
     - toEndpoints:
@@ -95,4 +104,12 @@ spec:
       toPorts:
         - ports:
             - port: '8000'
+              protocol: TCP
+
+    # Allow egress to object storage
+    - toFQDNs:
+        - matchName: 'hel1.your-objectstorage.com'
+      toPorts:
+        - ports:
+            - port: '443'
               protocol: TCP
